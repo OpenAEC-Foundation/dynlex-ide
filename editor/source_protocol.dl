@@ -66,3 +66,16 @@ to get [the UI language result numbered] {integer:id} [in] {a pointer to JSON va
         increment index
     require condition false reporting "The language server did not answer its request"
     return a new JSON-RPC null
+
+# A build may ship semantic colors for its exact, immutable source snapshot.
+# This seeds presentation without marking live analysis or diagnostics complete.
+to [store UI semantic tokens] {a pointer to JSON value:tokens} [using] {a pointer to JSON value:types} [and modifiers] {a pointer to JSON value:modifiers} [in] {a pointer to UI source document:document}:
+    if (UI semantic tokens tokens using types and modifiers modifiers match UI source document document) = false:
+        increment document's token generation
+    free document's tokens
+    free document's token types
+    free document's token modifiers
+    set document's tokens to a copy of JSON-RPC node tokens
+    set document's token types to a copy of JSON-RPC node types
+    set document's token modifiers to a copy of JSON-RPC node modifiers
+    set document's token revision to document's revision

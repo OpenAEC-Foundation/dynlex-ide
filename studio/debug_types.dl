@@ -8,6 +8,7 @@ class:
     members:
         active as a boolean
         paused as a boolean
+        resume at entry as a boolean
         pause as an integer
         invocation as an integer
         selected frame as an integer

@@ -15,7 +15,6 @@ the Studio command aliases means: [
     @intrinsic("construct", Studio command alias, "Toolbar Save", "Save source"),
     @intrinsic("construct", Studio command alias, "Toolbar Continue", "Continue debugging"),
     @intrinsic("construct", Studio command alias, "Toolbar Pause", "Pause debugging"),
-    @intrinsic("construct", Studio command alias, "Toolbar Stop debugging", "Stop program"),
     @intrinsic("construct", Studio command alias, "Toolbar Step over", "Step over"),
     @intrinsic("construct", Studio command alias, "Toolbar Step into", "Step into"),
     @intrinsic("construct", Studio command alias, "Toolbar Step out", "Step out"),
@@ -35,7 +34,14 @@ to [present Studio chrome in] {a pointer to website state:state}:
     set program to state's programs + 2
     set session to the address of (state's studio debug)
     set document to (the website source editor in state)'s document
-    set the value of "Studio run toolbar" in instance to (1 if session's active, else 0)
+    set active to program's phase != 0
+    set shader to the website editor uses shaders in state
+    set paused to state's shader editor's preview's paused if shader, else session's paused
+    set the value of "Studio run toolbar" in instance to (1 if active, else 0)
+    set ready to (program's phase = 3) if shader, else program's executing
+    set the value of "Studio execution command" in instance to (0 if ready = false, else (2 if paused, else 1))
+    set the value of "Studio stepping commands" in instance to (0 if (session's active and session's paused), else -1)
+    set the "Toolbar Preparing" control in instance enabled false
     set the "Stop program" control in instance enabled ((program's phase != 0) or (state's shader editor's source request != 0))
     set output to ((the website editor uses shaders in state) = false) and (program's output's length > 0)
     set the "Copy output" control in instance enabled output
@@ -50,6 +56,8 @@ to [present Studio chrome in] {a pointer to website state:state}:
     for each alias in (the Studio command aliases):
         set target to the control labeled (alias's target) in instance
         set the (alias's label) control in instance enabled (the UI element target is enabled in instance)
+    set the "Toolbar Pause" control in instance enabled (active and (ready and (paused = false)))
+    set the "Toolbar Continue" control in instance enabled (active and (ready and paused))
 
 to [initialize Studio chrome in] {a pointer to website state:state}:
     set instance to state's view's instance

@@ -4,6 +4,16 @@ import chrome.dl
 import libraries.dl
 
 to get follow Studio action {string:destination} in {a pointer to website state:state}:
+    if (destination = "action:run-ide") or ((destination = "action:studio-pause") or (destination = "action:studio-continue")):
+        if (the website editor uses shaders in state) and ((state's programs + 2)'s phase = 3):
+            toggle the website shader preview in state
+        else if state's studio debug's active:
+            if (state's programs + 2)'s executing:
+                set command to "continue" if state's studio debug's paused, else "pause"
+                send Studio debug command (the string form of command) in state
+        else:
+            run website program 2 in state
+        return true
     if follow Studio chrome action destination in state:
         return true
     if follow Studio debug action destination in state:

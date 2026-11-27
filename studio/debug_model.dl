@@ -51,6 +51,7 @@ to [end Studio debugging in] {a pointer to website state:state}:
             if (pending's purpose = 26) and (pending's index = state's studio debug's invocation):
                 ignore cancel website request (pending's id) in state
             set pending to next
+        set state's studio debug's resume at entry to false
         set state's studio debug's active to false
         set state's studio debug's invocation to 0
 

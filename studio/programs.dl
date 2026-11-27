@@ -41,12 +41,18 @@ to run website [program] {integer:index} in {a pointer to website state:state}:
     if prepare website program index in state:
         set editor to the source editor of website program index in state
         set source to the UI main source of editor in (state's language) at (state's view's seconds) seconds
+        if (index = 2) and ((the website editor uses shaders in state) = false):
+            set state's studio debug's active to true
+            set state's studio debug's resume at entry to true
         compile website program index from source source using editor in state
 
 to run website [program] {integer:index} [from source] {string:source} in {a pointer to website state:state}:
     if prepare website program index in state:
         set editor to the source editor of website program index in state
         ignore (the UI main source of editor in (state's language) at (state's view's seconds) seconds)
+        if (index = 2) and ((the website editor uses shaders in state) = false):
+            set state's studio debug's active to true
+            set state's studio debug's resume at entry to true
         compile website program index from source source using editor in state
 
 to [compile website program] {integer:index} [from source] {string:source} [using] {a pointer to UI source editor:source editor} in {a pointer to website state:state}:
@@ -112,7 +118,6 @@ to receive website compilation {a pointer to JSON value:response} for {integer:i
     set instance to state's view's instance
     set program's request to 0
     set program's compile milliseconds to the JSON number named "milliseconds" in response
-    set the text of "Compilation measurement" in instance to (formatted "LAST COMPILE / {program's compile milliseconds} MS")
     if (the JSON number named "status" in response) != 0.0:
         set program's phase to 0
         set name to the string form of (description's filename)

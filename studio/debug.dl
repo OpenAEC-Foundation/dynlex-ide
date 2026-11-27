@@ -22,6 +22,7 @@ to [send Studio debug command] {string:command} [in] {a pointer to website state
 to [debug the Studio program in] {a pointer to website state:state}:
     if prepare website program 2 in state:
         set state's studio debug's active to true
+        set state's studio debug's resume at entry to false
         set editor to the source editor of website program 2 in state
         set source to the UI main source of editor in (state's language) at (state's view's seconds) seconds
         compile website program 2 from source source using editor in state
@@ -84,6 +85,11 @@ to [receive Studio debug notification] {a pointer to JSON value:message} [in] {a
     set session to the address of (state's studio debug)
     set invocation to (the JSON number named "invocation" in message) as an integer
     if (session's active = false) or (session's invocation != invocation):
+        return nothing
+    if (session's resume at entry) and ((the JSON text named "type" in message) = "program-paused"):
+        set session's resume at entry to false
+        set session's pause to (the JSON number named "pause" in message) as an integer
+        send Studio debug command (the string form of "continue") in state
         return nothing
     clear the Studio pause in state
     if (the JSON text named "type" in message) = "program-paused":

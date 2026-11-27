@@ -188,15 +188,7 @@ to get [advance UI language reply] {a pointer to JSON value:response} [at step] 
         set tokens to the UI language result numbered 6 in response
         if client has current UI language source:
             set document to client's document
-            if (UI semantic tokens tokens using (client's token types) and modifiers (client's token modifiers) match UI source document document) = false:
-                increment document's token generation
-            free document's tokens
-            free document's token types
-            free document's token modifiers
-            set document's tokens to a copy of JSON-RPC node tokens
-            set document's token types to a copy of JSON-RPC node (client's token types)
-            set document's token modifiers to a copy of JSON-RPC node (client's token modifiers)
-            set document's token revision to client's revision
+            store UI semantic tokens tokens using (client's token types) and modifiers (client's token modifiers) in document
             set document's analyzed token epoch to client's token epoch
             set document's analyzed revision to client's revision
             set document's analyzed project revision to client's project revision

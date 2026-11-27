@@ -84,7 +84,7 @@ to receive the website shader preview {a pointer to JSON value:response} in {a p
     set rendering's mesh width to 0
     set rendering's texture to a new UI texture
     set program to state's programs + 2
-    set program's phase to (0 if (rendering's paused), else 3)
+    set program's phase to 3
     set program's request to 0
     set the text of "IDE status" in (state's view's instance) to (formatted "Shader compiled in {program's compile milliseconds} ms")
     set caption to "Resume preview" if (rendering's paused), else "Pause preview"
@@ -101,7 +101,7 @@ to toggle the website shader preview in {a pointer to website state:state}:
     set rendering's active to false
     set program to state's programs + 2
     if (program's phase = 0) or (program's phase = 3):
-        set program's phase to (0 if (rendering's paused), else 3)
+        set program's phase to 3
     set caption to "Resume preview" if (rendering's paused), else "Pause preview"
     set the text of "Pause preview" in (state's view's instance) to caption
     request a UI redraw in (state's view)

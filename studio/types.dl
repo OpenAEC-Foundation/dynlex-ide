@@ -13,6 +13,7 @@ class:
         description as live shader
         source request as an integer
         source failed as a boolean
+        compiled revision as an integer
         preview as website shader view
         pending program as a pointer to JSON value
 

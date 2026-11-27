@@ -46,6 +46,7 @@ website page IDE page at "/ide/index.html" titled "DynLex Studio" described "Wri
                         command link "Toolbar Preparing" titled "Preparing…" with icon "clock" to "action:run-ide" using IDE primary command appearance
                         command link "Toolbar Pause" titled "Pause" with icon "pause" to "action:studio-pause" using IDE primary command appearance
                         command link "Toolbar Continue" titled "Run" with icon "play" to "action:studio-continue" using IDE primary command appearance
+                        command link "Toolbar Rebuild" titled "Build shader" with icon "play" to "action:build-ide" using IDE primary command appearance
                     icon link "Toolbar Stop" titled "Stop (Shift+F5)" with icon "stop" to "action:stop-ide" using IDE stop command appearance
                     view group "Studio stepping commands" using IDE toolbar slot appearance:
                         region "Studio paused commands" using IDE toolbar appearance:

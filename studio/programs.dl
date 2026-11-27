@@ -77,6 +77,7 @@ to [compile website program] {integer:index} [from source] {string:source} [usin
     set target to "cpu"
     set stages to a new JSON value of kind the JSON array kind
     if (index = 2) and (the website editor uses shaders in state):
+        set state's shader editor's compiled revision to source editor's document's project's revision
         set target to "shader"
         free stages
         set stages to the shader stages for (state's shader editor's description's geometry)

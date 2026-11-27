@@ -45,6 +45,14 @@ appearance IDE menu appearance:
 appearance IDE toolbar slot appearance:
     column span is 6
 
+appearance IDE execution command appearance:
+    maximum width is 148
+    when viewport is below 700:
+        maximum width is 124
+
+appearance IDE stepping commands appearance:
+    maximum width is 126
+
 appearance IDE toolbar appearance:
     flow is horizontal
     gap is 6

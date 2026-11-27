@@ -42,13 +42,13 @@ website page IDE page at "/ide/index.html" titled "DynLex Studio" described "Wri
                     command link "Toolbar Debug" titled "Debug" with icon "debug" to "action:debug-ide" using IDE secondary command appearance
                     icon link "Toolbar Save" titled "Save source (Ctrl+S)" with icon "save" to "action:save-source" using IDE command appearance
                 region "Studio session commands" using IDE toolbar appearance:
-                    view group "Studio execution command" using IDE toolbar slot appearance:
+                    view group "Studio execution command" using IDE execution command appearance:
                         command link "Toolbar Preparing" titled "Preparing…" with icon "clock" to "action:run-ide" using IDE primary command appearance
                         command link "Toolbar Pause" titled "Pause" with icon "pause" to "action:studio-pause" using IDE primary command appearance
                         command link "Toolbar Continue" titled "Run" with icon "play" to "action:studio-continue" using IDE primary command appearance
                         command link "Toolbar Rebuild" titled "Build shader" with icon "play" to "action:build-ide" using IDE primary command appearance
                     icon link "Toolbar Stop" titled "Stop (Shift+F5)" with icon "stop" to "action:stop-ide" using IDE stop command appearance
-                    view group "Studio stepping commands" using IDE toolbar slot appearance:
+                    view group "Studio stepping commands" using IDE stepping commands appearance:
                         region "Studio paused commands" using IDE toolbar appearance:
                             icon link "Toolbar Step over" titled "Step over (F10)" with icon "step-over" to "action:debug-over" using IDE command appearance
                             icon link "Toolbar Step into" titled "Step into (F11)" with icon "step-into" to "action:debug-into" using IDE command appearance

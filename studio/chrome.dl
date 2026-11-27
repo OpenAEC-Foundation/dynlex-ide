@@ -40,7 +40,7 @@ to [present Studio chrome in] {a pointer to website state:state}:
     set the value of "Studio run toolbar" in instance to (1 if active, else 0)
     set ready to (program's phase = 3) if shader, else program's executing
     set command to 0 if ready = false, else (2 if paused, else 1)
-    if (shader and ready) and (state's shader editor's compiled revision != document's project's revision):
+    if (shader and ready) and (state's shader editor's preview revision != document's project's revision):
         set command to 3
     set the value of "Studio execution command" in instance to command
     set the value of "Studio stepping commands" in instance to (0 if (session's active and session's paused), else -1)

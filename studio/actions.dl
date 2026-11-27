@@ -9,7 +9,7 @@ to get follow Studio action {string:destination} in {a pointer to website state:
         return true
     if (destination = "action:run-ide") or ((destination = "action:studio-pause") or (destination = "action:studio-continue")):
         if (the website editor uses shaders in state) and ((state's programs + 2)'s phase = 3):
-            if state's shader editor's compiled revision = (the website source editor in state)'s document's project's revision:
+            if state's shader editor's preview revision = (the website source editor in state)'s document's project's revision:
                 toggle the website shader preview in state
             else:
                 run website program 2 in state

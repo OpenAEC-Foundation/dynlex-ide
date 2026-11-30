@@ -54,6 +54,7 @@ to [present Studio chrome in] {a pointer to website state:state}:
     set paused to state's shader editor's preview's paused if shader, else session's paused
     set UI value of (the Studio execution toolbar in state) in instance to (1 if active, else 0)
     set ready to (program's phase = 3) if shader, else program's executing
+    set UI value of (the Studio execution control labeled "Studio shader commands" in state) in instance to (0 if (shader and ready), else -1)
     set command to 0 if ready = false, else (2 if paused, else 1)
     if (shader and ready) and (state's shader editor's preview revision != document's project's revision):
         set command to 3

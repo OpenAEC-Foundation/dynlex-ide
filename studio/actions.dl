@@ -32,9 +32,6 @@ to get follow Studio action {string:destination} in {a pointer to website state:
     if destination = "action:toggle-ide-theme":
         toggle website editor theme in state
         return true
-    if destination = "action:toggle-preview":
-        toggle the website shader preview in state
-        return true
     if destination = "action:reset-preview":
         reset the website shader preview in state
         return true

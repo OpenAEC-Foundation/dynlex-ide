@@ -55,10 +55,7 @@ website page IDE page at "/ide/index.html" titled "DynLex Studio" described "Wri
                             icon link "Console Clear" titled "Clear output" with icon "clear" to "action:clear-studio-output" using IDE command appearance
                         read only text surface "IDE output" containing "Program output appears here." using IDE console output appearance
                     region "Shader result" using IDE console appearance:
-                        region "Preview playback" using IDE toolbar appearance:
-                            paragraph "Shader preview" using IDE console title appearance
-                            command link "Pause preview" titled "Pause preview" with icon "pause" to "action:toggle-preview" using IDE command appearance
-                            command link "Reset time" titled "Reset time" with icon "reset" to "action:reset-preview" using IDE command appearance
+                        paragraph "Shader preview" using IDE console title appearance
                         surface "IDE shader preview" using IDE preview appearance
             region "Studio inspector panel" using IDE inspector appearance:
                 tab group "Studio inspector" using IDE tabs appearance:

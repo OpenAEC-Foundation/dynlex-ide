@@ -18,6 +18,9 @@ Studio source commands named {C string:name} means: (a UI container of kind 49 c
         ] named "Studio execution command") wearing IDE source action slot appearance,
         icon link "Toolbar Stop" titled "Stop (Shift+F5)" with icon "stop" to "action:stop-ide" using IDE source stop appearance,
         (a UI container of kind 49 containing [
+            icon link "Reset time" titled "Reset time" with icon "reset" to "action:reset-preview" using UI source action appearance
+        ] named "Studio shader commands") wearing IDE source action slot appearance,
+        (a UI container of kind 49 containing [
             (a UI container of kind 41 containing [
                 icon link "Toolbar Step over" titled "Step over (F10)" with icon "step-over" to "action:debug-over" using UI source action appearance,
                 icon link "Toolbar Step into" titled "Step into (F11)" with icon "step-into" to "action:debug-into" using UI source action appearance,

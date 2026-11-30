@@ -83,7 +83,6 @@ to [compile website program] {integer:index} [from source] {string:source} [usin
         set stages to the shader stages for (state's shader editor's description's geometry)
         set state's shader editor's preview's paused to false
         set state's shader editor's preview's active to false
-        set the text of "Pause preview" in instance to "Pause preview"
     set sources to the UI source files of (source editor's document's project) with main source source
     set payload to a JSON object containing [
         JSON text "operation" is "compile", JSON text "target" is target, JSON text "entry" is name,

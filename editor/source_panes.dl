@@ -9,8 +9,12 @@ appearance UI source header appearance:
     padding is 8
     gap is 2
     font size is 14
+    when viewport is below 700:
+        padding is 3
+        gap is 1
 
 appearance UI source action appearance:
+    width fits contents
     padding is 7
     corner radius is 4
     minimum height is 32

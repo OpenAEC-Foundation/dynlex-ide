@@ -42,23 +42,12 @@ appearance IDE menu appearance:
     minimum height is 34
     text is palette color "Studio text"
 
-appearance IDE source toolbar slot appearance:
-    maximum width is 158
-    when viewport is below 700:
-        maximum width is 118
-
-appearance IDE source action slot appearance:
-    maximum width is 30
-    when viewport is below 700:
-        maximum width is 22
-
-appearance IDE source stepping slot appearance:
-    maximum width is 94
-    when viewport is below 700:
-        maximum width is 70
+appearance IDE source commands appearance:
+    width fits contents
 
 appearance IDE source toolbar row appearance:
     flow is horizontal
+    width fits contents
     gap is 2
 
 appearance IDE source run appearance:

@@ -7,7 +7,7 @@ Studio source commands named {C string:name} means: (a UI container of kind 49 c
         icon link "Toolbar Run" titled "Run" with icon "play" to "action:run-ide" using IDE source run appearance,
         (a UI container of kind 49 containing [
             icon link "Toolbar Debug" titled "Debug" with icon "debug" to "action:debug-ide" using UI source action appearance
-        ] named "Studio debug action") wearing IDE source action slot appearance
+        ] named "Studio debug action") wearing IDE source commands appearance
     ] named "Studio launch commands") wearing IDE source toolbar row appearance,
     (a UI container of kind 41 containing [
         (a UI container of kind 49 containing [
@@ -15,17 +15,17 @@ Studio source commands named {C string:name} means: (a UI container of kind 49 c
             icon link "Toolbar Pause" titled "Pause" with icon "pause" to "action:studio-pause" using IDE source run appearance,
             icon link "Toolbar Continue" titled "Resume" with icon "play" to "action:studio-continue" using IDE source run appearance,
             icon link "Toolbar Rebuild" titled "Build shader" with icon "play" to "action:build-ide" using IDE source run appearance
-        ] named "Studio execution command") wearing IDE source action slot appearance,
+        ] named "Studio execution command") wearing IDE source commands appearance,
         icon link "Toolbar Stop" titled "Stop (Shift+F5)" with icon "stop" to "action:stop-ide" using IDE source stop appearance,
         (a UI container of kind 49 containing [
             icon link "Reset time" titled "Reset time" with icon "reset" to "action:reset-preview" using UI source action appearance
-        ] named "Studio shader commands") wearing IDE source action slot appearance,
+        ] named "Studio shader commands") wearing IDE source commands appearance,
         (a UI container of kind 49 containing [
             (a UI container of kind 41 containing [
                 icon link "Toolbar Step over" titled "Step over (F10)" with icon "step-over" to "action:debug-over" using UI source action appearance,
                 icon link "Toolbar Step into" titled "Step into (F11)" with icon "step-into" to "action:debug-into" using UI source action appearance,
                 icon link "Toolbar Step out" titled "Step out (Shift+F11)" with icon "step-out" to "action:debug-out" using UI source action appearance
             ]) wearing IDE source toolbar row appearance
-        ] named "Studio stepping commands") wearing IDE source stepping slot appearance
+        ] named "Studio stepping commands") wearing IDE source commands appearance
     ] named "Studio session commands") wearing IDE source toolbar row appearance
-] named name) wearing IDE source toolbar slot appearance
+] named name) wearing IDE source commands appearance

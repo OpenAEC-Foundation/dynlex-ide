@@ -32,6 +32,7 @@ set editor to the UI source editor labeled "Studio" in workspace
 set document to editor's document
 require condition ((the UI element labeled "Definition" in (editor's pane)) = (0 as UI reference)) reporting "Go to Definition remained in the permanent toolbar"
 require condition ((the UI element labeled "Fixes" in (editor's pane)) = (0 as UI reference)) reporting "Quick fixes remained in the permanent toolbar"
+require condition ((the UI element labeled "Instances" in (editor's pane)) = (0 as UI reference)) reporting "Instances remained in the permanent toolbar"
 set files to a new JSON-RPC object
 configure UI source document document named "main.dl" at "file:///workspace/main.dl" prefixed by "# hidden\n" using UI CPU analysis with files files
 free files
@@ -47,14 +48,14 @@ require condition ((the JSON number named "triggerKind" in (the JSON member name
 answer contextual action query query with (a new JSON-RPC array)
 update UI source tools in workspace
 ignore update UI view (the address of view)
-require condition (tools's quick fix's control's visible = false) reporting "An empty action list displayed a quick-fix control"
+require condition (tools's context controls' fixes' visible = false) reporting "An empty action list displayed a quick-fix control"
 set view's selection's anchor and view's selection's caret to 4
 update UI source tools in workspace
 set disabled to a JSON object containing [JSON text "title" is "Unavailable fix", JSON child "disabled" is (a JSON object containing [JSON text "reason" is "Unavailable"])]
 answer contextual action query (tools's quick fix's query) with (a JSON array containing [disabled])
 update UI source tools in workspace
 ignore update UI view (the address of view)
-require condition (tools's quick fix's control's visible = false) reporting "A disabled action displayed a lightbulb"
+require condition (tools's context controls' fixes' visible = false) reporting "A disabled action displayed a lightbulb"
 set view's selection's anchor and view's selection's caret to 5
 update UI source tools in workspace
 set query to tools's quick fix's query
@@ -67,8 +68,9 @@ require condition (contextual UI source fixes are available in tools) reporting 
 update UI source tools in workspace
 require condition (contextual UI source fixes are available in tools) reporting "Updating the editor discarded the available action"
 ignore update UI view (the address of view)
-set bulb to tools's quick fix's control
+set bulb to tools's context controls' fixes
 require condition (bulb's visible) reporting "An available action did not reveal the contextual lightbulb"
+require condition (tools's quick fix's caret = editor's current's caret) reporting "Painting a contextual action moved its queried caret"
 require condition (bulb's layout's hit bounds' width > 0.0) reporting "The visible lightbulb did not enter retained hit testing"
 set point to a UI point at (bulb's layout's painted bounds' x + 12.0) and (bulb's layout's painted bounds' y + 12.0)
 queue UI input of kind 1 key 0 at (point's x) (point's y) with modifiers 0 containing "" in (the address of view)
@@ -97,7 +99,7 @@ queue UI input of kind 1 key 0 at (layout's painted bounds' x + 300.0) (layout's
 queue UI input of kind 2 key 3 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
 queue UI input of kind 2 key 2 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
 process UI input in (the address of view)
-require condition ((tools's mode = 6) and (tools's choices' first item's enabled = false)) reporting "Empty editor space did not expose its disabled definition action"
+require condition (tools's mode = 0) reporting "Empty editor space exposed an inapplicable definition action"
 queue UI input of kind 3 key 256 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
 process UI input in (the address of view)
 set point to the contextual source point in editor in (the address of view)
@@ -105,6 +107,8 @@ queue UI input of kind 1 key 0 at (point's x) (point's y) with modifiers 0 conta
 queue UI input of kind 2 key 3 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
 queue UI input of kind 2 key 2 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
 process UI input in (the address of view)
+answer contextual action query (tools's query) with (a JSON object containing [JSON text "uri" is (document's uri), JSON child "range" is (an LSP range from line 1 and character 2 to line 1 and character 7)])
+update UI source tools in workspace
 ignore update UI view (the address of view)
 require condition ((tools's mode = 6) and (tools's choices' count = 1)) reporting "Right-click did not open the source context menu"
 require condition (tools's navigation's phase = 0) reporting "Right-click followed a definition before choosing it"
@@ -137,7 +141,7 @@ answer contextual action query query with (a JSON array containing [a JSON objec
 update UI source tools in workspace
 require condition ((bulb's visible = false) and (tools's mode = 0)) reporting "A late action result reopened a lightbulb for an edited document"
 close the address of view
-require condition (tools's quick fix's controls = (0 as a pointer to UI floating controls)) reporting "Closing the view retained contextual controls"
+require condition (tools's context controls' controls = (0 as a pointer to UI floating controls)) reporting "Closing the view retained contextual controls"
 free UI source workspace workspace
 close window
 print line "Contextual fixes follow availability, Unicode selection, undo and focus; right-click and keyboard definition menus share source navigation."

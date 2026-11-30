@@ -1,0 +1,125 @@
+import source_quick_fix.dl
+import source_inspection.dl
+import source_tools_rendering.dl
+import ../../dynlex-ui/ui/document_commands.dl
+
+appearance UI source instances appearance:
+    use UI source quick fix appearance
+    background is UI ink 55 95 165
+    text is UI ink 255 255 255
+
+to [activate contextual UI source instances] {a pointer to UI instance:instance}:
+    set tools to instance's event context as a pointer to UI source tools
+    if (contextual UI source instance query (the address of (tools's context controls)) is current) = false:
+        return nothing
+    set editor to the UI source editor in tools
+    restore UI source location (editor's current) in editor in (tools's view)
+    require condition (focus UI source tools tools) reporting "The Instances action could not focus its source editor"
+    request UI source instances in tools
+
+to [paint contextual UI source controls] {a pointer:context} [on] {UI frame:frame}:
+    set tools to context as a pointer to UI source tools
+    paint UI floating controls (tools's context controls' controls as a pointer) on frame
+
+to [close contextual UI source controls] {a pointer:context} [in] {a pointer to UI view:view}:
+    set tools to context as a pointer to UI source tools
+    release UI floating controls (tools's context controls' controls as a pointer) in view
+    set tools's context controls' controls to 0 as a pointer to UI floating controls
+    set tools's context controls' fixes and tools's context controls' instances to 0 as a pointer to UI floating control
+
+function [initialize contextual UI source controls in] {a pointer to UI source tools:tools}:
+    globals:
+        UI source quick fix appearance
+        UI source instances appearance
+    execute:
+        set floating to UI floating controls in (tools's view)
+        set tools's context controls' controls to floating
+        set floating's overlay's context to tools as a pointer
+        set floating's overlay's paint to (the function named "paint contextual UI source controls $ on $") as a pointer
+        set floating's overlay's closing to (the function named "close contextual UI source controls $ in $") as a pointer
+        set prototype to icon link "Contextual quick fix" titled "Quick fixes (Ctrl+.)" with icon "fix" to "" using UI source quick fix appearance
+        set action to a UI floating control from prototype named (the string form of "source-quick-fix") in floating
+        set tools's context controls' fixes to action
+        bind (the address of (action's node)) in (tools's view's instance) to (the function named "activate a contextual UI source fix $") for event 0 with context (tools as a pointer)
+        set prototype to icon link "Contextual instances" titled "Instances (F8)" with icon "copy" to "" using UI source instances appearance
+        set action to a UI floating control from prototype named (the string form of "source-instances") in floating
+        set tools's context controls' instances to action
+        bind (the address of (action's node)) in (tools's view's instance) to (the function named "activate contextual UI source instances $") for event 0 with context (tools as a pointer)
+
+to get [contextual UI source instances are available in] {a pointer to UI source tools:tools}:
+    set state to the address of (tools's context controls)
+    if (contextual UI source instance query state is current) = false:
+        return false
+    if state's query's ready = false:
+        return false
+    set result to state's query's result
+    if result's kind = the JSON null kind:
+        return false
+    require condition (result's kind = the JSON array kind) reporting "Instance inspection must return an array"
+    set caret to (the UI source editor in tools)'s current's caret
+    loop index from 0 to (result's length):
+        set entry to the JSON value at index index in result
+        set span to the UI source range of entry in (tools's document)
+        if (span's visible) and (span's start <= caret <= span's end):
+            return (the JSON member named "options" in entry)'s length > 0
+    return false
+
+to [update contextual UI source instances in] {a pointer to UI source tools:tools}:
+    set state to the address of (tools's context controls)
+    if (focus UI source tools tools) = false:
+        cancel contextual UI source instances in state
+        hide UI floating control (state's instances)
+        return nothing
+    if tools's mode != 0:
+        set state's available to false
+        hide UI floating control (state's instances)
+        return nothing
+    set document to tools's document
+    set fresh to (document's diagnostic revision = document's revision) and (document's diagnostic project revision = document's project's revision)
+    if (fresh = false) or (tools's view's selection's composing):
+        cancel contextual UI source instances in state
+        hide UI floating control (state's instances)
+        return nothing
+    if (contextual UI source instance query state is current) = false:
+        cancel contextual UI source instances in state
+        set state's document to document
+        set parameters to an LSP text document identifier for (document's uri)
+        set state's query to request UI source feature "dynlex/instantiationsInDocument" with parameters parameters in document
+        set state's generation to state's query's generation
+        free parameters
+    set available to (tools's mode = 0) and (contextual UI source instances are available in tools)
+    if state's available != available:
+        set state's available to available
+        set tools's view's damaged to true
+    if available = false:
+        hide UI floating control (state's instances)
+
+to place contextual UI source control {a pointer to UI floating control:control} in column {integer:column} of {integer:count} at {integer:position} in {a pointer to UI source tools:tools} on {UI frame:frame}:
+    set view to frame's view
+    set layout to the UI layout for element (tools's node) in view
+    if layout's paint generation != view's paint count:
+        hide UI floating control control
+        return nothing
+    set searching to true
+    set cursor to position
+    loop while (cursor < tools's source's length) and searching:
+        if (the character at cursor in (tools's source)) = (10 as a byte):
+            set searching to false
+        else:
+            increment cursor
+    set anchor to the UI source anchor at byte cursor for (tools's node) in view
+    set clip to the UI intersection of (layout's hit bounds) and (the UI viewport bounds in view)
+    if ((anchor's height = 0.0) or ((anchor's y + anchor's height) < clip's y)) or (anchor's y >= clip's y + clip's height):
+        hide UI floating control control
+        return nothing
+    set right to (clip's x + clip's width) - (18.0 + (count - 1) * 32.0)
+    set x to (the minimum of (anchor's x + 22.0) and right) + column * 32.0
+    set y to the minimum of (anchor's y + 25.0) and (clip's y + clip's height)
+    place UI floating control control at (a UI point at x and y) within clip
+
+to [paint contextual UI source instances in] {a pointer to UI source tools:tools} [on] {UI frame:frame}:
+    if ((tools's mode != 0) or (tools's hover's popover's visible)) or ((contextual UI source instances are available in tools) = false):
+        hide UI floating control (tools's context controls' instances)
+        return nothing
+    set column to 1 if contextual UI source fixes are available in tools, else 0
+    place contextual UI source control (tools's context controls' instances) in column column of (column + 1) at ((the UI source editor in tools)'s current's caret) in tools on frame

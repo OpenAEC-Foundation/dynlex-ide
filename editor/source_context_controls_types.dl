@@ -1,0 +1,27 @@
+import source_queries.dl
+import ../../dynlex-ui/ui/floating_controls.dl
+
+class:
+    patterns:
+        UI source context controls
+    members:
+        controls as a pointer to UI floating controls
+        fixes as a pointer to UI floating control
+        instances as a pointer to UI floating control
+        document as a pointer to UI source document
+        query as a pointer to UI source query
+        generation as an integer
+        available as a boolean
+
+to get [contextual UI source instance query] {a pointer to UI source context controls:state} [is current]:
+    if state's query = (0 as a pointer to UI source query):
+        return false
+    return (state's query's generation = state's generation) and (state's query is current for UI source document (state's document))
+
+to [cancel contextual UI source instances in] {a pointer to UI source context controls:state}:
+    if state's query != (0 as a pointer to UI source query):
+        if state's query's generation = state's generation:
+            cancel UI source query (state's query)
+    set state's query to 0 as a pointer to UI source query
+    set state's document to 0 as a pointer to UI source document
+    set state's available to false

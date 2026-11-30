@@ -28,8 +28,11 @@ to [paint UI source tools] {a pointer:context} [on] {UI frame:frame}:
     set popup to the address of (tools's choices)
     retire UI floating layout (the address of (popup's surface))
     paint the UI source quick fix in tools on frame
+    paint contextual UI source instances in tools on frame
     paint UI source hover in tools on frame
     if tools's mode = 0:
+        return nothing
+    if (tools's mode = 6) and (tools's query's ready = false):
         return nothing
     set popup's rows to 0
     set popup's bounds to UI box at 0 0 sized 0 0

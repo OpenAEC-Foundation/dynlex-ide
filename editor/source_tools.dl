@@ -12,6 +12,7 @@ import source_inspection.dl
 import source_actions.dl
 import source_quick_fix.dl
 import source_context.dl
+import source_context_controls.dl
 
 to get [follow a UI source definition under the pointer in] {a pointer to UI source tools:tools}:
     set view to tools's view
@@ -132,6 +133,7 @@ to get [read UI source tools] {a pointer:context} [in] {a pointer to UI view:vie
 to [close UI source tools] {a pointer:context} [in] {a pointer to UI view:view}:
     set tools to context as a pointer to UI source tools
     cancel automatic UI source fixes in (the address of (tools's quick fix))
+    cancel contextual UI source instances in (the address of (tools's context controls))
     dismiss UI source hover (the address of (tools's hover)) in view
     clear UI text popover (the address of (tools's hover's popover)) in view
     set tools's view to @intrinsic("construct", a pointer to UI view)
@@ -147,7 +149,7 @@ to [enable UI source tools for] {a pointer to UI source workspace:workspace} [in
     set tools's choices to a UI choice popover
     set tools's items to a new JSON-RPC array
     set tools's overlay to a UI overlay in view with context (tools as a pointer) handling input ((the function named "read UI source tools $ in $") as a pointer) painting ((the function named "paint UI source tools $ on $") as a pointer) closing ((the function named "close UI source tools $ in $") as a pointer)
-    initialize contextual UI source fixes in tools
+    initialize contextual UI source controls in tools
     bind UI source panes in workspace
 
 to [update UI source tools in] {a pointer to UI source workspace:workspace}:
@@ -160,6 +162,8 @@ to [update UI source tools in] {a pointer to UI source workspace:workspace}:
     update UI source navigation in tools
     update UI source hover in tools
     update contextual UI source fixes in tools
+    update contextual UI source instances in tools
+    update UI source context in tools
     set editor to workspace's editors
     loop while editor != @intrinsic("construct", a pointer to UI source editor):
         if editor's pane != @intrinsic("construct", UI reference):

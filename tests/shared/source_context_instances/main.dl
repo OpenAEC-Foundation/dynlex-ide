@@ -1,0 +1,87 @@
+import ../../../../dynlex-ui/testing/driver.dl
+import ../../../editor/source_tools.dl
+import ../../../editor/source_panes.dl
+
+appearance source appearance:
+    height is 180
+
+document context fixture:
+    source pane "Source" containing "plain\nfunction body\nunused" using source appearance
+
+to answer instance availability {a pointer to UI source query:query} with {a pointer to JSON value:result}:
+    free query's result
+    set query's result to result
+    set query's queued to false
+    set query's ready to true
+
+set instance to an instance of context fixture
+set view to a UI view of (the address of instance) sized 900 by 600 using font "regular" with the test UI driver
+set workspace to a UI source workspace in (the address of instance) rooted at "file:///workspace"
+enable UI source tools for workspace in (the address of view)
+set editor to the UI source editor labeled "Source" in workspace
+set tools to workspace's tools
+set document to editor's document
+restore UI source location (editor's current) in editor in (the address of view)
+set document's diagnostic revision to document's revision
+set document's diagnostic project revision to document's project's revision
+update UI source tools in workspace
+set options to a JSON array containing [a JSON object containing [JSON text "key" is "integer", JSON text "label" is "integer instance"], a JSON object containing [JSON text "key" is "string", JSON text "label" is "string instance"]]
+set available to a JSON object containing [JSON text "selectionKey" is "function", JSON text "currentKey" is "integer", JSON child "range" is (an LSP range from line 1 and character 0 to line 1 and character 13), JSON child "options" is options]
+set unused to a JSON object containing [JSON text "selectionKey" is "unused", JSON text "currentKey" is "", JSON child "range" is (an LSP range from line 2 and character 0 to line 2 and character 6), JSON child "options" is (a new JSON-RPC array)]
+set result to a JSON array containing [available, unused]
+answer instance availability (tools's context controls' query) with (a copy of JSON-RPC node result)
+update UI source tools in workspace
+paint UI view (the address of view)
+set control to tools's context controls' instances
+require condition (control's visible = false) reporting "Plain source text displayed an Instances button"
+require condition ((the UI element labeled "Instances" in (editor's pane)) = (0 as UI reference)) reporting "Instances is still a permanent header command"
+
+set editor's current's anchor and editor's current's caret to 8
+restore UI source location (editor's current) in editor in (the address of view)
+update UI source tools in workspace
+paint UI view (the address of view)
+require condition (control's visible) reporting "A function with inferred instances has no contextual action"
+set anchor to the UI source anchor at byte 8 for (editor's node) in (the address of view)
+require condition ((the absolute value of (control's layout's hit bounds' y - anchor's y)) < 40.0) reporting "Instances is not beside its source context"
+set point to a UI point at (control's layout's hit bounds' x + 10.0) and (control's layout's hit bounds' y + 10.0)
+queue UI input of kind 1 key 0 at (point's x) (point's y) with modifiers 0 containing "" in (the address of view)
+queue UI input of kind 2 key 1 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
+process UI input in (the address of view)
+update UI source tools in workspace
+paint UI view (the address of view)
+require condition (control's visible) reporting "Pressing Instances lost its function before release"
+queue UI input of kind 2 key 0 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
+process UI input in (the address of view)
+require condition (tools's mode = 4) reporting "Clicking contextual Instances did not inspect its function"
+answer instance availability (tools's query) with (a copy of JSON-RPC node result)
+update UI source tools in workspace
+require condition (tools's choices' count = 2) reporting "Contextual Instances lost the function's choices"
+queue UI input of kind 3 key 256 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
+process UI input in (the address of view)
+update UI source tools in workspace
+answer instance availability (tools's context controls' query) with (a copy of JSON-RPC node result)
+
+set editor's current's anchor and editor's current's caret to 22
+restore UI source location (editor's current) in editor in (the address of view)
+update UI source tools in workspace
+paint UI view (the address of view)
+require condition (control's visible = false) reporting "A function without instances displayed its action"
+set editor's current's anchor and editor's current's caret to 8
+restore UI source location (editor's current) in editor in (the address of view)
+set UI control (editor's node) read only true in (the address of instance)
+update UI source tools in workspace
+paint UI view (the address of view)
+require condition (control's visible) reporting "Read-only definitions cannot inspect their instances"
+set stale to tools's context controls' query
+set UI control (editor's node) read only false in (the address of instance)
+set UI text of (editor's node) in (the address of instance) to "changed"
+synchronize UI source workspace workspace at 3.0 seconds
+answer instance availability stale with (a copy of JSON-RPC node result)
+update UI source tools in workspace
+paint UI view (the address of view)
+require condition (control's visible = false) reporting "An edited source retained a stale Instances action"
+free result
+close the address of view
+free UI source workspace workspace
+close the address of instance
+print line "Instances appears beside applicable functions, survives activation and hides for plain, unused or edited source."

@@ -1,5 +1,4 @@
 import source_queries.dl
-import ../../dynlex-ui/ui/floating_controls.dl
 
 class:
     patterns:
@@ -11,8 +10,6 @@ class:
         anchor as an integer
         caret as an integer
         available as a boolean
-        controls as a pointer to UI floating controls
-        control as a pointer to UI floating control
 
 to [cancel automatic UI source fixes in] {a pointer to UI source quick fix:fix}:
     if fix's query != (0 as a pointer to UI source query):

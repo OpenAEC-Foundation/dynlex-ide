@@ -48,7 +48,7 @@ to [request UI source fixes in] {a pointer to UI source tools:tools}:
     set first to the minimum of (editor's current's anchor) and (editor's current's caret)
     set last to the maximum of (editor's current's anchor) and (editor's current's caret)
     cancel automatic UI source fixes in (the address of (tools's quick fix))
-    hide UI floating control (tools's quick fix's control)
+    hide UI floating control (tools's context controls' fixes)
     set parameters to UI source fix parameters from first through last triggered by 1 in document
     request UI source inspection "textDocument/codeAction" with parameters as mode 5 reporting "Finding fixes…" in tools
     set tools's query's parameters factory to (the function named "refresh UI source fix parameters $ in $") as a pointer

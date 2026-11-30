@@ -3,6 +3,8 @@ import source_hover.dl
 
 to [open UI source context at] {UI bounds:anchor} [for byte] {integer:position} [in] {a pointer to UI source tools:tools}:
     begin UI source interaction in tools
+    if position < 0:
+        return nothing
     set tools's mode to 6
     set tools's position to position
     set tools's context anchor to anchor
@@ -10,12 +12,39 @@ to [open UI source context at] {UI bounds:anchor} [for byte] {integer:position} 
     set tools's context project revision to tools's document's project's revision
     set tools's choices' preferred width to 276.0
     set tools's choices' on release to true
-    add UI choice (the string form of "Go to definition (F12)") enabled true to (the address of (tools's choices))
-    set tools's choices' last item's icon to "link"
+    set tools's query to request UI source feature "textDocument/definition" at byte position in (tools's document)
+    set tools's generation to 0
+
+to [update UI source context in] {a pointer to UI source tools:tools}:
+    if tools's mode != 6:
+        return nothing
+    if (tools's query is current for UI source document (tools's document)) = false:
+        dismiss UI source tools tools
+        return nothing
+    if (tools's query's ready = false) or (tools's generation = tools's query's generation):
+        return nothing
+    clear UI choice popover (the address of (tools's choices)) in (tools's view)
+    free tools's items
+    set tools's items to a new JSON-RPC array
+    if tools's query's result's kind != the JSON null kind:
+        add UI choice (the string form of "Go to definition (F12)") enabled true to (the address of (tools's choices))
+        set tools's choices' last item's icon to "link"
+        add (a new JSON-RPC text for "definition") to the JSON array (tools's items)
+    if contextual UI source instances are available in tools:
+        add UI choice (the string form of "Instances (F8)") enabled true to (the address of (tools's choices))
+        set tools's choices' last item's icon to "copy"
+        add (a new JSON-RPC text for "instances") to the JSON array (tools's items)
+    if tools's items's length = 0:
+        dismiss UI source tools tools
+        return nothing
+    set tools's generation to tools's query's generation
     show UI choice popover (the address of (tools's choices)) reporting "" with hint "" in (tools's view)
 
 to get [read UI source context in] {a pointer to UI source tools:tools}:
     set view to tools's view
+    if (tools's mode = 6) and ((view's input kind = 3) and (view's key press = 256)):
+        dismiss UI source tools tools
+        return true
     if (tools's mode = 6) and (view's input kind = 5):
         if ((the UI cursor in view) is inside (tools's choices' bounds)) = false:
             dismiss UI source tools tools
@@ -52,13 +81,15 @@ to get [open UI source pointer context for] {a pointer to UI source editor:edito
     restore UI source location (editor's current) in editor in view
     require condition (focus UI source tools tools) reporting "The context menu could not focus its source editor"
     open UI source context at (UI box at (point's x) (point's y) sized 1 1) for byte position in tools
-    set tools's choices' first item's enabled to position >= 0
-    if position < 0:
-        set tools's choices' selected to -1
     return true
 
 to [accept UI source context in] {a pointer to UI source tools:tools}:
+    set action to the JSON text at index (tools's choices' selected) in (tools's items)
     set editor to the UI source editor in tools
     set editor's current's anchor and editor's current's caret to tools's position
     restore UI source location (editor's current) in editor in (tools's view)
-    request a UI source definition in tools
+    if action = "definition":
+        request a UI source definition in tools
+    else:
+        require condition (action = "instances") reporting "An unregistered source context action was selected"
+        request UI source instances in tools

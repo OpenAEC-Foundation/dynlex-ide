@@ -32,9 +32,9 @@ with tempfile.TemporaryDirectory(dir=ROOT / 'build') as temporary:
         for optimization in ['-O0', '-O2']:
             binary = project / 'fixture.out'
             subprocess.run([core / 'build/dynlex', fixture, '--no-incremental', optimization, '-o', binary], check=True)
-            output = subprocess.check_output([binary], text=True)
-            if output != fixture.with_name('expected.txt').read_text():
-                raise AssertionError(f'{name} {optimization}: unexpected output {output!r}')
+            result = subprocess.run([binary], text=True, capture_output=True)
+            if result.returncode or result.stderr or result.stdout != fixture.with_name('expected.txt').read_text():
+                raise AssertionError(f'{name} {optimization}: exit={result.returncode}; output={result.stdout!r}; errors={result.stderr!r}')
         subprocess.run(['node', ui / 'tests/browser/shared_frontends.mjs', core, name, project, 'packages/dynlex-ide'], check=True)
     subprocess.run(['node', ide / 'tests/browser/source_connection.mjs', core], cwd=ide, check=True)
     if args.browser:

@@ -53,17 +53,25 @@ loop while index < the length of labels:
     require condition ((view's selection's anchor = 3) and (view's selection's caret = 5)) reporting "Outline navigation ignored Unicode or hidden context."
     require condition (document's source = "α\nβ\nbody") reporting "Outline navigation modified the source."
     set UI control (editor's node) read only true in window
+    set first to a JSON object containing [JSON text "key" is "instance:a", JSON text "label" is "echo {integer:value}"]
+    set second to a JSON object containing [JSON text "key" is "instance:b", JSON text "label" is "echo {string:value}"]
+    set entry to a JSON object containing [JSON text "selectionKey" is "source:β", JSON text "currentKey" is "instance:b", JSON child "range" is (an LSP range from line 3 and character 0 to line 3 and character 1), JSON child "options" is (a JSON array containing [first, second])]
     if index = 0:
         queue UI input of kind 3 key 297 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
         process UI input in (the address of view)
     else:
-        activate (editor's instances) belonging to (editor's instances) in window
+        set document's diagnostic revision to document's revision
+        set document's diagnostic project revision to document's project's revision
+        update UI source tools in workspace
+        answer inspection query (tools's context controls' query) with (a JSON array containing [a copy of JSON-RPC node entry])
+        update UI source tools in workspace
+        ignore update UI view (the address of view)
+        set control to tools's context controls' instances
+        require condition (control's visible) reporting "A function with inferred instances did not expose its contextual action"
+        activate (the address of (control's node)) belonging to (the address of (control's node)) in window
     set query to tools's query
     require condition (query's method = "dynlex/instantiationsInDocument") reporting "Read-only source could not inspect inferred instances."
     require condition ((the JSON text named "uri" in (query's parameters)) = document's uri) reporting "Instance inspection used another editor's document."
-    set first to a JSON object containing [JSON text "key" is "instance:a", JSON text "label" is "echo {integer:value}"]
-    set second to a JSON object containing [JSON text "key" is "instance:b", JSON text "label" is "echo {string:value}"]
-    set entry to a JSON object containing [JSON text "selectionKey" is "source:β", JSON text "currentKey" is "instance:b", JSON child "range" is (an LSP range from line 3 and character 0 to line 3 and character 1), JSON child "options" is (a JSON array containing [first, second])]
     answer inspection query query with (a JSON array containing [entry])
     set snapshot to a copy of JSON-RPC node (query's result)
     update UI source tools in workspace

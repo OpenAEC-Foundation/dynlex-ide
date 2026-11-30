@@ -8,17 +8,19 @@ class:
         label as a C string
         target as a C string
 
-the Studio command aliases means: [
+the Studio source command aliases means: [
     @intrinsic("construct", Studio command alias, "Toolbar Run", "Run program"),
     @intrinsic("construct", Studio command alias, "Toolbar Debug", "Debug program"),
     @intrinsic("construct", Studio command alias, "Toolbar Stop", "Stop program"),
-    @intrinsic("construct", Studio command alias, "Toolbar Save", "Save source"),
     @intrinsic("construct", Studio command alias, "Toolbar Continue", "Continue debugging"),
     @intrinsic("construct", Studio command alias, "Toolbar Pause", "Pause debugging"),
     @intrinsic("construct", Studio command alias, "Toolbar Step over", "Step over"),
     @intrinsic("construct", Studio command alias, "Toolbar Step into", "Step into"),
-    @intrinsic("construct", Studio command alias, "Toolbar Step out", "Step out"),
-    @intrinsic("construct", Studio command alias, "Toolbar Save debugging", "Save source"),
+    @intrinsic("construct", Studio command alias, "Toolbar Step out", "Step out")
+]
+
+the Studio command aliases means: [
+    @intrinsic("construct", Studio command alias, "Toolbar Save", "Save source"),
     @intrinsic("construct", Studio command alias, "Explorer New", "Create file command"),
     @intrinsic("construct", Studio command alias, "Explorer Rename", "Rename file command"),
     @intrinsic("construct", Studio command alias, "Explorer Delete", "Delete file command"),
@@ -26,6 +28,19 @@ the Studio command aliases means: [
     @intrinsic("construct", Studio command alias, "Console Copy", "Copy output"),
     @intrinsic("construct", Studio command alias, "Console Clear", "Clear output")
 ]
+to get [the Studio execution toolbar in] {a pointer to website state:state}:
+    set caption to "Shader execution controls" if the website editor uses shaders in state, else "Program execution controls"
+    return the UI element labeled caption in ((the website source editor in state)'s pane)
+
+to get [the Studio execution control labeled] {C string:label} [in] {a pointer to website state:state}:
+    return the UI element labeled label in (the Studio execution toolbar in state)
+
+to [present Studio command aliases] {an array:aliases} [within] {UI reference:scope} [in] {a pointer to website state:state}:
+    set instance to state's view's instance
+    for each alias in aliases:
+        set target to the control labeled (alias's target) in instance
+        set node to the UI element labeled (alias's label) in scope
+        set UI control node enabled (the UI element target is enabled in instance) in instance
 
 to [present Studio chrome in] {a pointer to website state:state}:
     if state's route != "/ide/index.html":
@@ -37,30 +52,30 @@ to [present Studio chrome in] {a pointer to website state:state}:
     set active to program's phase != 0
     set shader to the website editor uses shaders in state
     set paused to state's shader editor's preview's paused if shader, else session's paused
-    set the value of "Studio run toolbar" in instance to (1 if active, else 0)
+    set UI value of (the Studio execution toolbar in state) in instance to (1 if active, else 0)
     set ready to (program's phase = 3) if shader, else program's executing
     set command to 0 if ready = false, else (2 if paused, else 1)
     if (shader and ready) and (state's shader editor's preview revision != document's project's revision):
         set command to 3
-    set the value of "Studio execution command" in instance to command
-    set the value of "Studio stepping commands" in instance to (0 if (session's active and session's paused), else -1)
-    set the "Toolbar Preparing" control in instance enabled false
+    set UI value of (the Studio execution control labeled "Studio execution command" in state) in instance to command
+    set UI value of (the Studio execution control labeled "Studio stepping commands" in state) in instance to (0 if (session's active and session's paused), else -1)
+    set UI control (the Studio execution control labeled "Toolbar Preparing" in state) enabled false in instance
     set the "Stop program" control in instance enabled ((program's phase != 0) or (state's shader editor's source request != 0))
     set output to ((the website editor uses shaders in state) = false) and (program's output's length > 0)
     set the "Copy output" control in instance enabled output
     set the "Clear output" control in instance enabled output
     set the "Rename file command" control in instance enabled (document's writable)
     set the "Delete file command" control in instance enabled ((document's writable) and (document != document's project's entry))
-    set the text of "Toolbar Run" in instance to ("Build shader" if the website editor uses shaders in state, else "Run")
+    set UI text of (the Studio execution control labeled "Toolbar Run" in state) in instance to ("Build shader" if the website editor uses shaders in state, else "Run")
     set hint to "Start debugging to inspect your program."
     if session's active:
         set hint to "Paused" if session's paused, else ("Preparing session…" if program's phase = 1, else "Running")
     set the text of "Debug inspector status" in instance to hint
-    for each alias in (the Studio command aliases):
-        set target to the control labeled (alias's target) in instance
-        set the (alias's label) control in instance enabled (the UI element target is enabled in instance)
-    set the "Toolbar Pause" control in instance enabled (active and (ready and (paused = false)))
-    set the "Toolbar Continue" control in instance enabled (active and (ready and paused))
+    present Studio command aliases (the Studio command aliases) within (the control labeled "Studio" in instance) in state
+    present Studio command aliases (the Studio source command aliases) within (the Studio execution toolbar in state) in state
+    set UI value of (the Studio execution control labeled "Studio debug action" in state) in instance to (-1 if shader, else 0)
+    set UI control (the Studio execution control labeled "Toolbar Pause" in state) enabled (active and (ready and (paused = false))) in instance
+    set UI control (the Studio execution control labeled "Toolbar Continue" in state) enabled (active and (ready and paused)) in instance
 
 to [initialize Studio chrome in] {a pointer to website state:state}:
     set instance to state's view's instance

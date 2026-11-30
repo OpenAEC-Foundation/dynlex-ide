@@ -15,7 +15,7 @@ appearance UI source action appearance:
     corner radius is 4
     minimum height is 32
     when viewport is below 700:
-        padding is 4
+        padding is 3
 
 appearance UI source location appearance:
     padding is 5

@@ -31,7 +31,7 @@ appearance IDE identity appearance:
     lines do not wrap
 
 appearance IDE menus appearance:
-    column span is 4
+    column span is 10
     flow is horizontal
     gap is 2
 
@@ -42,16 +42,32 @@ appearance IDE menu appearance:
     minimum height is 34
     text is palette color "Studio text"
 
-appearance IDE toolbar slot appearance:
-    column span is 6
-
-appearance IDE execution command appearance:
-    maximum width is 148
+appearance IDE source toolbar slot appearance:
+    maximum width is 158
     when viewport is below 700:
-        maximum width is 124
+        maximum width is 118
 
-appearance IDE stepping commands appearance:
-    maximum width is 126
+appearance IDE source action slot appearance:
+    maximum width is 30
+    when viewport is below 700:
+        maximum width is 22
+
+appearance IDE source stepping slot appearance:
+    maximum width is 94
+    when viewport is below 700:
+        maximum width is 70
+
+appearance IDE source toolbar row appearance:
+    flow is horizontal
+    gap is 2
+
+appearance IDE source run appearance:
+    use UI source action appearance
+    text is palette color "Studio accent"
+
+appearance IDE source stop appearance:
+    use UI source action appearance
+    text is palette color "Studio danger"
 
 appearance IDE toolbar appearance:
     flow is horizontal

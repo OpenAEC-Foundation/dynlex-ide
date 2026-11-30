@@ -11,7 +11,7 @@ appearance code appearance:
     border is UI ink 190 200 210
 
 document editors:
-    source pane "Studio" containing "abc" using code appearance
+    source pane "Studio" containing "abc" with commands (icon button "Run snippet" titled "Run" with icon "play" using UI source action appearance) using code appearance
     source pane "River" containing "row" using code appearance
 
 set instance to an instance of editors
@@ -55,6 +55,21 @@ set {pane layout} to the UI layout for element (studio's pane) in (view's layout
 require condition (editor layout's bounds' height = 160.0) reporting "The source pane changed the declared editor height."
 require condition (pane layout's bounds' height > editor layout's bounds' height) reporting "The source pane header overlaid its source text."
 require condition (editor layout's painted bounds' y >= (back layout's painted bounds' y + back layout's bounds' height)) reporting "The source pane's navigation controls covered its first source line."
+set run to the UI element labeled "Run snippet" in (studio's pane)
+set find to the UI element labeled "Find" in (studio's pane)
+set {run layout} to the UI layout for element run in (view's layout)
+set {find layout} to the UI layout for element find in (view's layout)
+require condition (run's rows = 2) reporting "A source command displayed its caption instead of its icon"
+require condition (run layout's painted bounds' y = find layout's painted bounds' y) reporting "A source command created a second toolbar row"
+require condition (run layout's painted bounds' x > find layout's painted bounds' x) reporting "A source command was not beside Search"
+set files to a new JSON-RPC object
+configure UI source document main named "squares.dl" at "file:///workspace/squares.dl" prefixed by "" using UI CPU analysis with files files
+free files
+show UI source document main in studio in (the address of view)
+present UI source workspace workspace using theme
+set view's width to 232
+ignore update UI view (the address of view)
+require condition (run layout's painted bounds' y = find layout's painted bounds' y) reporting "A narrow source pane split its commands into a second toolbar row"
 free UI source workspace workspace
 require condition (window's handlers = @intrinsic("construct", a pointer to UI handler)) reporting "Closing source panes retained callbacks to their freed workspace."
 close the address of view

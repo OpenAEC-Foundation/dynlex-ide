@@ -15,7 +15,7 @@ Open <http://127.0.0.1:8000/ide/>. The build fetches the pinned [website host](h
 
 ## Work with project files
 
-The **File**, **Run**, **Debug**, **View** and **Help** menus group Studio's commands. The toolbar provides Run, Debug, Stop and Save, with step controls during a debug session. Hover an icon to see its action. **View** switches the inspector between Files, Debug, Problems and keyboard shortcuts, and changes the theme.
+The **File**, **Run**, **Debug**, **View** and **Help** menus group Studio's commands. Program and Shader share icon controls beside Search in the source header. Run becomes Pause or Resume; Stop appears during execution, and step controls appear while debugging is paused. Save is available in the app bar and File menu. Hover an icon to see its action. **View** switches the inspector between Files, Debug, Problems and keyboard shortcuts, and changes the theme.
 
 Studio’s **Files** panel shows the current program or shader project. Choose **File → New file**, enter a project-relative path such as `tools/math.dl`, then press Enter or choose **Create file**. Escape cancels the form. Select a file to edit it. **File → Rename file** accepts a new path, including a different directory. Update source imports that refer to the old name. **Delete file** asks for confirmation. Expand **Libraries** to browse the read-only modules supplied by this build.
 

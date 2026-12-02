@@ -1,0 +1,40 @@
+import ../../../editor/runnable.dl
+import ../../../../dynlex-ui/ui/document_layout.dl
+
+the workbench fixture actions means: @intrinsic("construct", UI source execution actions, "Run", "Stop", "Stop", "run", "stop", "pause", "resume", "run")
+the workbench fixture description means: @intrinsic("construct", UI runnable editor description, "Source", "Output", "Problems", "Status", "Commands", the workbench fixture actions)
+
+document workbench fixture:
+    runnable IDE (the workbench fixture description) containing "unknown phrase" with preview (the empty UI source commands) using UI source action appearance running UI source action appearance stopping UI source action appearance
+
+set instance to an instance of workbench fixture
+set workspace to a UI source workspace in (the address of instance) rooted at "file:///workspace"
+set editor to the UI source editor labeled "Source" in workspace
+set view to a new UI view
+set view's instance to the address of instance
+set view's layout to a document UI layout for (instance's description) inside (instance's description)
+set layout to the UI layout for element (editor's node) in (view's layout)
+set layout's bounds' width to 400.0
+set layout's bounds' height to 200.0
+set bench to editor's workbench
+set tab to the UI element labeled "Workbench problems tab" in (bench's node)
+set body to the UI element labeled "Workbench panel body" in (bench's node)
+begin UI source reports for (editor's document's project)
+set reports to a JSON array containing [a JSON object containing [JSON text "message" is "Unknown phrase", JSON child "range" is (an LSP range from line 0 and character 0 to line 0 and character 7)]]
+retain UI source diagnostics reports at (editor's document's uri) in (editor's document's project)
+free reports
+finish UI source reports for (editor's document's project)
+present UI workbenches in workspace using (the address of view)
+require condition ((the UI value for tab in (the address of instance))'s number = 0) reporting "Ordinary source diagnostics did not reveal Problems"
+require condition ((the UI value for body in (the address of instance))'s number = 0) reporting "A compact IDE concealed its diagnostics"
+require condition ((the UI value for (bench's selector) in (the address of instance))'s number = 2) reporting "A compact IDE did not select its Problems panel"
+set reports to a new JSON-RPC array
+retain UI source diagnostics reports at (editor's document's uri) in (editor's document's project)
+free reports
+present UI workbenches in workspace using (the address of view)
+require condition ((the UI value for tab in (the address of instance))'s number = -1) reporting "Cleared source diagnostics retained Problems"
+require condition ((the UI value for body in (the address of instance))'s number = -1) reporting "An idle compact IDE retained its cleared Problems panel"
+release UI layout (view's layout)
+free UI source workspace workspace
+close the address of instance
+print line "Workbench Problems follow source diagnostics."

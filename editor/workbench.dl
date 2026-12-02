@@ -16,19 +16,21 @@ appearance UI workbench editor area appearance:
 appearance UI workbench inspector area appearance:
     column span is 1
 
-appearance UI workbench panels appearance:
+appearance UI workbench panel contents appearance:
     padding is 12
     gap is 6
+
+appearance UI workbench panels appearance:
+    use UI workbench panel contents appearance
     background is palette color "Studio surface"
     text is palette color "Studio text"
 
 appearance UI workbench data appearance:
     font is "assets/fonts/JetBrainsMono-400.ttf"
     font size is 14
-    text is palette color "Studio text"
     minimum height is 24
 
-IDE panels named {C string:name} with files {UI reference:files} debug {UI reference:debug} problems {UI reference:problems} output {UI reference:output} help {UI reference:help} means: (a UI container of kind 41 containing [
+IDE panels named {C string:name} with files {UI reference:files} debug {UI reference:debug} problems {UI reference:problems} output {UI reference:output} help {UI reference:help} using {UI appearance reference:appearance} means: (a UI container of kind 41 containing [
     (a UI container of kind 49 containing [
         (a UI container of kind 41 containing [
             command button "Workbench Files" titled "Files" with icon "" using UI source action appearance,
@@ -38,7 +40,7 @@ IDE panels named {C string:name} with files {UI reference:files} debug {UI refer
         ]) wearing UI source command row appearance
     ] named "Workbench panel tabs") wearing UI workbench appearance,
     (a UI container of kind 49 containing [
-        (a UI container of kind 49 containing [files, debug, problems, output, help] named name) wearing UI workbench panels appearance
+        (a UI container of kind 49 containing [files, debug, problems, output, help] named name) wearing appearance
     ] named "Workbench panel body") wearing UI workbench appearance
 ]) wearing UI workbench appearance
 

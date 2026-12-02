@@ -4,8 +4,17 @@ import ../../../../dynlex-ui/ui/document_layout.dl
 the workbench fixture actions means: @intrinsic("construct", UI source execution actions, "Run", "Stop", "Stop", "run", "stop", "pause", "resume", "run")
 the workbench fixture description means: @intrinsic("construct", UI runnable editor description, "Source", "Output", "Problems", "Status", "Commands", the workbench fixture actions)
 
+appearance workbench fixture code appearance:
+    height is 160
+    padding is 12
+    background is UI ink 42 42 50
+    text is UI ink 250 250 249
+    corner radius is 12
+    border width is 1
+    border is UI ink 90 90 100
+
 document workbench fixture:
-    runnable IDE (the workbench fixture description) containing "unknown phrase" with preview (the empty UI source commands) using UI source action appearance running UI source action appearance stopping UI source action appearance
+    runnable IDE (the workbench fixture description) containing "unknown phrase" with preview (the empty UI source commands) using workbench fixture code appearance running UI source action appearance stopping UI source action appearance
 
 set instance to an instance of workbench fixture
 set workspace to a UI source workspace in (the address of instance) rooted at "file:///workspace"
@@ -17,6 +26,17 @@ set layout to the UI layout for element (editor's node) in (view's layout)
 set layout's bounds' width to 400.0
 set layout's bounds' height to 200.0
 set bench to editor's workbench
+set frame to default UI appearance settings
+apply UI appearance (bench's node's appearance) for 400.0 using (instance's palette) to (the address of frame)
+require condition (frame's filled and ((frame's radius = 12.0) and (frame's border width = 1.0))) reporting "The complete runnable IDE does not own its rounded frame"
+require condition ((frame's height = 0.0) and (frame's minimum height = 0.0)) reporting "The IDE frame cannot grow with its panels"
+for each node in [editor's pane, bench's selector, editor's node]:
+    set inner to default UI appearance settings
+    apply UI appearance (node's appearance) for 400.0 using (instance's palette) to (the address of inner)
+    require condition (((inner's filled = false) and (inner's radius = 0.0)) and (inner's border width = 0.0)) reporting "An inner IDE pane paints a separate frame"
+set content to default UI appearance settings
+apply UI appearance (editor's node's appearance) for 400.0 using (instance's palette) to (the address of content)
+require condition (content's height = 160.0) reporting "Moving the IDE frame changed the editor height"
 set tab to the UI element labeled "Workbench problems tab" in (bench's node)
 set body to the UI element labeled "Workbench panel body" in (bench's node)
 begin UI source reports for (editor's document's project)

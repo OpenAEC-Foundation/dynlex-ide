@@ -37,7 +37,7 @@ document DynLex IDE using no UI appearance:
                     icon link "Toolbar Save" titled "Save source (Ctrl+S)" with icon "save" to "action:save-source" using IDE command appearance
             view group "Studio appearance notice" using no UI appearance:
                 paragraph "Studio appearance error" containing "An error occurred. Check the log." using IDE signal appearance
-            IDE workbench named "Studio workspace" editing ((Studio editors panel) wearing UI workbench editor area appearance) with panels ((IDE panels named "Studio inspector" with files (Studio files panel) debug (Studio debug panel) problems (Studio problems panel) output (Studio output panel) help (Studio help panel)) wearing UI workbench inspector area appearance) using UI workbench layout appearance
+            IDE workbench named "Studio workspace" editing ((Studio editors panel) wearing UI workbench editor area appearance) with panels ((IDE panels named "Studio inspector" with files (Studio files panel) debug (Studio debug panel) problems (Studio problems panel) output (Studio output panel) help (Studio help panel) using UI workbench panels appearance) wearing UI workbench inspector area appearance) using UI workbench layout appearance
             region "Studio status bar" using IDE status bar appearance:
                 paragraph "IDE status" containing "Ready." using IDE signal appearance
                 paragraph "IDE analysis" containing "Language service waiting." using IDE signal appearance

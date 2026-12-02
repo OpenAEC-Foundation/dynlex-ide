@@ -11,6 +11,7 @@ import source_tools_types.dl
 import source_palette.dl
 import source_buffer_types.dl
 import source_search_types.dl
+import workbench.dl
 
 class:
     patterns:
@@ -33,6 +34,7 @@ class:
         ready text as a string
         workspace as a pointer to UI source workspace
         pane as UI reference
+        workbench as a pointer to UI source workbench
         back as UI reference
         home as UI reference
         location as UI reference
@@ -48,9 +50,22 @@ class:
         editors as a pointer to UI source editor
         tools as a pointer to UI source tools
         palette as a pointer to UI source palette entry
+        workbenches as a pointer to UI source workbench
 
-to [discover UI source editors within] {UI reference:node} [in] {a pointer to UI source workspace:workspace} [inside] {UI reference:pane}:
+to [discover UI source editors within] {UI reference:node} [in] {a pointer to UI source workspace:workspace} [inside] {UI reference:pane} [within] {a pointer to UI source workbench:workbench}:
     set scope to pane
+    set owner to workbench
+    if node's variant = "source-workbench":
+        set owner to storage for one slot initialized with (a new UI source workbench)
+        set owner's node to node
+        set owner's workspace to workspace
+        set owner's panels to the UI child at 1 in node
+        set owner's selector to the UI child at 0 in (the UI child at 1 in (owner's panels))
+        set UI value of (the UI element labeled "Workbench panel body" in node) in (workspace's instance) to -1
+        set UI value of (the UI element labeled "Workbench panel tabs" in node) in (workspace's instance) to -1
+        set UI value of (the UI element labeled "Workbench output tab" in node) in (workspace's instance) to -1
+        set owner's next to workspace's workbenches
+        set workspace's workbenches to owner
     if node's variant = "source-pane":
         set scope to node
     if the UI element node is a source editor:
@@ -58,6 +73,7 @@ to [discover UI source editors within] {UI reference:node} [in] {a pointer to UI
         set entry's node to node
         set entry's workspace to workspace
         set entry's pane to scope
+        set entry's workbench to owner
         if scope != @intrinsic("construct", UI reference):
             set entry's back to the UI element labeled "Back" in scope
             set entry's home to the UI element labeled "Main file" in scope
@@ -74,13 +90,13 @@ to [discover UI source editors within] {UI reference:node} [in] {a pointer to UI
     set index to node's count
     loop while index > 0:
         decrement index
-        discover UI source editors within (the UI child at index in node) in workspace inside scope
+        discover UI source editors within (the UI child at index in node) in workspace inside scope within owner
 
 to get [a UI source workspace in] {a pointer to UI instance:instance} [rooted at] {string:root}:
     set workspace to storage for one slot initialized with (a new UI source workspace)
     set workspace's instance to instance
     set workspace's client to a UI language client rooted at root
-    discover UI source editors within (instance's description) in workspace inside (@intrinsic("construct", UI reference))
+    discover UI source editors within (instance's description) in workspace inside (@intrinsic("construct", UI reference)) within (0 as a pointer to UI source workbench)
     return workspace
 
 to get [the UI source editor labeled] {C string:label} [in] {a pointer to UI source workspace:workspace}:
@@ -232,6 +248,12 @@ to [free UI source workspace] {a pointer to UI source workspace:workspace}:
         destroy the value at entry
         deallocate entry
         set entry to next
+    set bench to workspace's workbenches
+    loop while bench != (0 as a pointer to UI source workbench):
+        set next to bench's next
+        unbind UI handlers with context (bench as a pointer) in (workspace's instance)
+        deallocate bench
+        set bench to next
     destroy the value at workspace
     deallocate workspace
 

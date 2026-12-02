@@ -4,6 +4,7 @@ import shader.dl
 import language.dl
 import ../../../programs/events.dl
 import ../../../programs/deadlines.dl
+import ../../../programs/debug.dl
 
 to stop website [program] {integer:index} in {a pointer to website state:state}:
     set program to state's programs + index
@@ -43,7 +44,7 @@ to run website [program] {integer:index} in {a pointer to website state:state}:
         set source to the UI main source of editor in (state's language) at (state's view's seconds) seconds
         if (index = 2) and ((the website editor uses shaders in state) = false):
             set state's studio debug's active to true
-            set state's studio debug's resume at entry to true
+            set (state's programs + 2)'s resume at entry to true
         compile website program index from source source using editor in state
 
 to run website [program] {integer:index} [from source] {string:source} in {a pointer to website state:state}:
@@ -52,7 +53,7 @@ to run website [program] {integer:index} [from source] {string:source} in {a poi
         ignore (the UI main source of editor in (state's language) at (state's view's seconds) seconds)
         if (index = 2) and ((the website editor uses shaders in state) = false):
             set state's studio debug's active to true
-            set state's studio debug's resume at entry to true
+            set (state's programs + 2)'s resume at entry to true
         compile website program index from source source using editor in state
 
 to [compile website program] {integer:index} [from source] {string:source} [using] {a pointer to UI source editor:source editor} in {a pointer to website state:state}:
@@ -60,7 +61,14 @@ to [compile website program] {integer:index} [from source] {string:source} [usin
     set description to the item at index in (the website program descriptions)
     set instance to state's view's instance
     set program's source to source
+    if description's controls != "":
+        set source editor's workbench's compiler problems to false
     set program's result to 0
+    set program's data to ""
+    set program's paused to false
+    set program's pause to 0
+    if index != 2:
+        set program's resume at entry to description's pausable
     set program's executing to false
     set program's output to ""
     increment state's invocation
@@ -71,6 +79,7 @@ to [compile website program] {integer:index} [from source] {string:source} [usin
     if (index != 2) or ((the website editor uses shaders in state) = false):
         set the text of (description's output) in instance to ""
     set the text of (description's status) in instance to "Compiling…"
+    present website program controls index in state
     if program's started != (0 as a pointer):
         @intrinsic("call pointer", program's started, nothing, index, state)
     set name to source editor's document's project's entry's filename
@@ -90,7 +99,7 @@ to [compile website program] {integer:index} [from source] {string:source} [usin
         JSON child "stages" is stages,
         JSON child "sources" is sources
     ]
-    if (index = 2) and (state's studio debug's active):
+    if description's pausable and (target = "cpu"):
         set JSON member (JSON flag "debugged" is true) in payload
     request "compiler" containing payload for purpose 6 indexed index in state
     set program's request to state's requests' id
@@ -125,10 +134,12 @@ to receive website compilation {a pointer to JSON value:response} for {integer:i
             set name to the website source filename in state
         set program's output to the website diagnostic text in response after (the website prefix line count of description) lines of ("/workspace/" + name)
         if (index != 2) or ((the website editor uses shaders in state) = false):
-            set the text of (description's output) in instance to (program's output)
+            set the text of (description's diagnostics) in instance to (program's output)
         set the text of (description's status) in instance to "Compilation failed."
         if (index = 2) and (the website editor uses shaders in state):
             set the text of "IDE diagnostics" in instance to (program's output)
+        if description's controls != "":
+            show UI workbench problems for (the source editor of website program index in state)
         notify website program index with result 2 in state
         return nothing
     if (index = 2) and (the website editor uses shaders in state):
@@ -136,7 +147,12 @@ to receive website compilation {a pointer to JSON value:response} for {integer:i
         return nothing
     set program's phase to 2
     set the text of (description's status) in instance to "Running…"
+    set {result files} to a new JSON value of kind the JSON array kind
+    if description's result file != "":
+        set file to JSON text "" is (description's result file)
+        add (file's value) to the JSON array result files
     set payload to a JSON object containing [
+        JSON child "resultFiles" is result files,
         JSON number "artifact" is (the JSON number named "artifact" in response),
         JSON number "invocation" is (program's invocation), JSON number "outputLimit" is 1048576
     ]
@@ -152,6 +168,8 @@ to receive website execution {a pointer to JSON value:response} for {integer:ind
     set program's phase to 0
     set program's request to 0
     set description to the item at index in (the website program descriptions)
+    if description's result file != "":
+        set program's data to the JSON text named (description's result file) in (the JSON member named "files" in response)
     set elapsed to the JSON number named "milliseconds" in response
     set status to formatted "Compiled in {program's compile milliseconds} ms · ran in {elapsed} ms"
     set the text of (description's status) in (state's view's instance) to status

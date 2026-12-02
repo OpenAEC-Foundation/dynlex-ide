@@ -42,14 +42,6 @@ appearance IDE menu appearance:
     minimum height is 34
     text is palette color "Studio text"
 
-appearance IDE source commands appearance:
-    width fits contents
-
-appearance IDE source toolbar row appearance:
-    flow is horizontal
-    width fits contents
-    gap is 2
-
 appearance IDE source run appearance:
     use UI source action appearance
     text is palette color "Studio accent"
@@ -85,15 +77,6 @@ appearance IDE stop command appearance:
     use IDE command appearance
     text is palette color "Studio danger"
 
-appearance IDE workspace columns appearance:
-    columns are 4
-    gap is 12
-    stack below 900
-
-appearance IDE editor column appearance:
-    column span is 3
-    gap is 12
-
 appearance IDE card appearance:
     background is palette color "Studio surface"
     border is palette color "Studio border"
@@ -124,10 +107,6 @@ appearance IDE tabs appearance:
     tabs fit contents
     font size is 14
     gap is 0
-
-appearance IDE inspector appearance:
-    use IDE card appearance
-    padding is 8
 
 appearance IDE panel content appearance:
     padding is 8

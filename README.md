@@ -59,7 +59,7 @@ IndexedDB. Use Ctrl+. on a missing library import to open the same picker.
 
 The `editor/` library depends on [dynlex-ui](https://github.com/OpenAEC-Foundation/dynlex-ui). Mount the two packages next to each other. Import `editor/control.dl` for a bare code editor, `editor/source_panes.dl` for a pane with navigation and Find/Replace, or `editor/source_tools.dl` for the workspace and language-service controller. See the [editor API](docs/editor.md).
 
-The `studio/` modules supply the IDE page, program execution, shader preview, source-link handling and appearance. The website supplies routing, services, application state and game-specific vocabulary.
+The `studio/` modules supply the reusable IDE component, program execution, shader preview, source-link handling and appearance. The website supplies routing, services, application state and game-specific vocabulary.
 
 ```sh
 python3 scripts/export_sdk.py --output build/dynlex-ide.zip

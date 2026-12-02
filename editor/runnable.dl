@@ -1,0 +1,24 @@
+import workbench.dl
+import workbench_data.dl
+
+class:
+    patterns:
+        UI runnable editor description
+    members:
+        source as a C string
+        output as a C string
+        diagnostics as a C string
+        status as a C string
+        controls as a C string
+        actions as UI source execution actions
+
+runnable IDE {UI runnable editor description:description} containing {C string:source} with preview {UI reference:preview} using {UI appearance reference:appearance} running {UI appearance reference:accent} stopping {UI appearance reference:danger} means: IDE workbench named "Embedded IDE" editing (source pane (description's source) containing source with commands (source execution commands named (description's controls) for (description's actions) with launch (the empty UI source commands) and session (the empty UI source commands) using accent stopping danger) using appearance) with panels (IDE panels named "Workbench panel selection" with files (the UI workbench files panel) debug (the UI workbench debug panel) problems (UI workbench problems named (description's diagnostics)) output (UI workbench output named (description's output) reporting (description's status) with preview preview) help (the empty UI source commands)) using UI workbench appearance
+
+the UI workbench files panel means: read only text surface "Workbench files" containing "" using UI workbench data appearance
+the UI workbench debug panel means: read only text surface "Workbench debug" containing "" using UI workbench data appearance
+UI workbench problems named {C string:name} means: read only text surface name containing "" using UI workbench data appearance
+UI workbench output named {C string:name} reporting {C string:status} with preview {UI reference:preview} means: (a UI container of kind 41 containing [
+    preview,
+    read only text surface name containing "" using UI workbench data appearance,
+    paragraph status containing "" using UI workbench data appearance
+]) wearing UI workbench appearance

@@ -1,0 +1,49 @@
+import source_panes.dl
+
+class:
+    patterns:
+        UI source execution actions
+    members:
+        run label as a C string
+        stop label as a C string
+        stop title as a C string
+        run as a C string
+        stop as a C string
+        pause as a C string
+        resume as a C string
+        rebuild as a C string
+
+appearance UI source commands appearance:
+    width fits contents
+
+appearance UI source command row appearance:
+    flow is horizontal
+    width fits contents
+    gap is 2
+
+the empty UI source commands means: (a UI container of kind 41 containing no UI children) wearing UI source no commands appearance
+
+source execution commands named {C string:name} for {UI source execution actions:actions} with launch {UI reference:launch} and session {UI reference:session} using {UI appearance reference:accent} stopping {UI appearance reference:danger} means: (a UI container of kind 49 containing [
+    (a UI container of kind 41 containing [
+        icon link (actions' run label) titled "Run" with icon "play" to (actions' run) using accent,
+        launch
+    ]) wearing UI source command row appearance,
+    (a UI container of kind 41 containing [
+        (a UI container of kind 49 containing [
+            icon link "Execution preparing" titled "Preparing…" with icon "clock" to (actions' run) using UI source action appearance,
+            icon link "Execution pause" titled "Pause" with icon "pause" to (actions' pause) using accent,
+            icon link "Execution resume" titled "Resume" with icon "play" to (actions' resume) using accent,
+            icon link "Execution rebuild" titled "Build shader" with icon "play" to (actions' rebuild) using accent
+        ] named "Execution command") wearing UI source commands appearance,
+        icon link (actions' stop label) titled (actions' stop title) with icon "stop" to (actions' stop) using danger,
+        session
+    ]) wearing UI source command row appearance
+] named name) wearing UI source commands appearance
+
+to [present UI execution commands] {UI reference:toolbar} [active] {boolean:active} [ready] {boolean:ready} [pausable] {boolean:pausable} [paused] {boolean:paused} [stale] {boolean:stale} [in] {a pointer to UI instance:instance}:
+    set UI value of toolbar in instance to (1 if active, else 0)
+    set command to 0 if ready = false, else ((-1) if pausable = false, else (2 if paused, else 1))
+    if stale:
+        set command to 3
+    set UI value of (the UI element labeled "Execution command" in toolbar) in instance to command
+    set UI control (the UI element labeled "Execution preparing" in toolbar) enabled false in instance

@@ -151,12 +151,14 @@ to [enable UI source tools for] {a pointer to UI source workspace:workspace} [in
     set tools's overlay to a UI overlay in view with context (tools as a pointer) handling input ((the function named "read UI source tools $ in $") as a pointer) painting ((the function named "paint UI source tools $ on $") as a pointer) closing ((the function named "close UI source tools $ in $") as a pointer)
     initialize contextual UI source controls in tools
     bind UI source panes in workspace
+    bind UI workbenches in workspace
 
 to [update UI source tools in] {a pointer to UI source workspace:workspace}:
     set tools to workspace's tools
     if tools = @intrinsic("construct", a pointer to UI source tools):
         return nothing
     set view to tools's view
+    present UI workbenches in workspace using view
     synchronize UI source workspace workspace at (view's seconds) seconds
     update UI source instance selection in tools
     update UI source navigation in tools

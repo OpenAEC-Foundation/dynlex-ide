@@ -1,0 +1,118 @@
+# The host supplies source and result data; all workspace chrome belongs to the IDE.
+import source_execution.dl
+
+appearance UI workbench appearance:
+    padding is 0
+    gap is 0
+
+appearance UI workbench layout appearance:
+    columns are 4
+    gap is 12
+    stack below 900
+
+appearance UI workbench editor area appearance:
+    column span is 3
+
+appearance UI workbench inspector area appearance:
+    column span is 1
+
+appearance UI workbench panels appearance:
+    padding is 12
+    gap is 6
+    background is palette color "Studio surface"
+    text is palette color "Studio text"
+
+appearance UI workbench data appearance:
+    font is "assets/fonts/JetBrainsMono-400.ttf"
+    font size is 14
+    text is palette color "Studio text"
+    minimum height is 24
+
+IDE panels named {C string:name} with files {UI reference:files} debug {UI reference:debug} problems {UI reference:problems} output {UI reference:output} help {UI reference:help} means: (a UI container of kind 41 containing [
+    (a UI container of kind 49 containing [
+        (a UI container of kind 41 containing [
+            command button "Workbench Files" titled "Files" with icon "" using UI source action appearance,
+            (a UI container of kind 49 containing [command button "Workbench Debug" titled "Debug" with icon "" using UI source action appearance] named "Workbench debug tab"),
+            (a UI container of kind 49 containing [command button "Workbench Problems" titled "Problems" with icon "" using UI source action appearance] named "Workbench problems tab"),
+            (a UI container of kind 49 containing [command button "Workbench Output" titled "Output" with icon "" using UI source action appearance] named "Workbench output tab")
+        ]) wearing UI source command row appearance
+    ] named "Workbench panel tabs") wearing UI workbench appearance,
+    (a UI container of kind 49 containing [
+        (a UI container of kind 49 containing [files, debug, problems, output, help] named name) wearing UI workbench panels appearance
+    ] named "Workbench panel body") wearing UI workbench appearance
+]) wearing UI workbench appearance
+
+IDE workbench named {C string:name} editing {UI reference:editor} with panels {UI reference:panels} using {UI appearance reference:appearance} means: (a UI component 41 labeled name styled "source-workbench" at 0 0 sized 0 by 0 containing [editor, panels]) wearing appearance
+
+class:
+    patterns:
+        UI source workbench
+    members:
+        node as UI reference
+        panels as UI reference
+        selector as UI reference
+        workspace as a pointer to UI source workspace
+        output started as a boolean
+        compiler problems as a boolean
+        problems revision as an integer
+        debug available as a boolean
+        panel requested as a boolean
+        next as a pointer to UI source workbench
+
+to [show UI workbench output for] {a pointer to UI source editor:editor}:
+    require condition (editor's workbench != (0 as a pointer to UI source workbench)) reporting "An executable editor has no IDE workbench"
+    set bench to editor's workbench
+    set bench's output started to true
+    set bench's panel requested to false
+    set UI value of (bench's selector) in (bench's workspace's instance) to 3
+
+to [select a UI workbench panel in] {a pointer to UI instance:instance}:
+    set bench to instance's event context as a pointer to UI source workbench
+    set labels to ["Workbench Files", "Workbench Debug", "Workbench Problems", "Workbench Output"]
+    loop index from 0 to (the length of labels):
+        if instance's event target = (the UI element labeled (the item at index in labels) in (bench's node)):
+            set bench's panel requested to true
+            set UI value of (bench's selector) in instance to index
+
+to [bind UI workbenches in] {a pointer to UI source workspace:workspace}:
+    set bench to workspace's workbenches
+    loop while bench != (0 as a pointer to UI source workbench):
+        set bench's panels to the UI child at 1 in (bench's node)
+        set body to the UI child at 1 in (bench's panels)
+        set bench's selector to the UI child at 0 in body
+        for each caption in ["Workbench Files", "Workbench Debug", "Workbench Problems", "Workbench Output"]:
+            bind (the UI element labeled caption in (bench's node)) in (workspace's instance) to (the function named "select a UI workbench panel in $") for event 0 with context (bench as a pointer)
+        set bench to bench's next
+
+to [present UI workbenches in] {a pointer to UI source workspace:workspace} [using] {a pointer to UI view:view}:
+    set editor to workspace's editors
+    loop while editor != (0 as a pointer to UI source editor):
+        if (editor's workbench != (0 as a pointer to UI source workbench)) and (UI source element (editor's node) is active within (editor's workbench's node) in (workspace's instance)):
+            set bench to editor's workbench
+            set layout to the UI layout for element (editor's node) in (view's layout)
+            set large to (layout's bounds' width >= 700.0) and (layout's bounds' height >= 350.0)
+            set UI value of (the UI element labeled "Workbench panel tabs" in (bench's node)) in (workspace's instance) to (0 if large, else -1)
+            set UI value of (the UI element labeled "Workbench output tab" in (bench's node)) in (workspace's instance) to (0 if bench's output started, else -1)
+            if bench's compiler problems and (bench's problems revision != editor's document's project's revision):
+                set bench's compiler problems to false
+            set problems to editor's failed or bench's compiler problems
+            set UI value of (the UI element labeled "Workbench problems tab" in (bench's node)) in (workspace's instance) to (0 if problems, else -1)
+            set UI value of (the UI element labeled "Workbench debug tab" in (bench's node)) in (workspace's instance) to (0 if bench's debug available, else -1)
+            set visible to large or (bench's output started or (problems or bench's panel requested))
+            set UI value of (the UI element labeled "Workbench panel body" in (bench's node)) in (workspace's instance) to (0 if visible, else -1)
+            if (large = false) and (bench's panel requested = false):
+                set UI value of (bench's selector) in (workspace's instance) to (2 if problems, else 3)
+        set editor to editor's next
+
+to [show UI workbench problems for] {a pointer to UI source editor:editor}:
+    set editor's workbench's compiler problems to true
+    set editor's workbench's problems revision to editor's document's project's revision
+    set UI value of (editor's workbench's selector) in (editor's workspace's instance) to 2
+
+to [show UI workbench debug information for] {a pointer to UI source editor:editor}:
+    set editor's workbench's debug available to true
+    set UI value of (editor's workbench's selector) in (editor's workspace's instance) to 1
+
+to [show UI workbench panel] {integer:index} [for] {a pointer to UI source editor:editor}:
+    set editor's workbench's panel requested to true
+    set UI value of (editor's workbench's selector) in (editor's workspace's instance) to index

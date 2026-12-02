@@ -85,6 +85,7 @@ to receive the website shader preview {a pointer to JSON value:response} in {a p
     set rendering's mesh width to 0
     set rendering's texture to a new UI texture
     set program to state's programs + 2
+    show UI workbench output for (the website source editor in state)
     set program's phase to 3
     set program's request to 0
     set the text of "IDE status" in (state's view's instance) to (formatted "Shader compiled in {program's compile milliseconds} ms")

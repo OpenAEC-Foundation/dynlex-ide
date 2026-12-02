@@ -94,7 +94,7 @@ to [present UI workbenches in] {a pointer to UI source workspace:workspace} [usi
             set UI value of (the UI element labeled "Workbench output tab" in (bench's node)) in (workspace's instance) to (0 if bench's output started, else -1)
             if bench's compiler problems and (bench's problems revision != editor's document's project's revision):
                 set bench's compiler problems to false
-            set problems to editor's failed or bench's compiler problems
+            set problems to (editor's document's diagnostics' length > 0) or (editor's failed or bench's compiler problems)
             set UI value of (the UI element labeled "Workbench problems tab" in (bench's node)) in (workspace's instance) to (0 if problems, else -1)
             set UI value of (the UI element labeled "Workbench debug tab" in (bench's node)) in (workspace's instance) to (0 if bench's debug available, else -1)
             set visible to large or (bench's output started or (problems or bench's panel requested))

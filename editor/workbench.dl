@@ -71,8 +71,7 @@ to [select a UI workbench panel in] {a pointer to UI instance:instance}:
     set labels to ["Workbench Files", "Workbench Debug", "Workbench Problems", "Workbench Output"]
     loop index from 0 to (the length of labels):
         if instance's event target = (the UI element labeled (the item at index in labels) in (bench's node)):
-            set bench's panel requested to true
-            set UI value of (bench's selector) in instance to index
+            show UI workbench panel index in bench
 
 to [bind UI workbenches in] {a pointer to UI source workspace:workspace}:
     set bench to workspace's workbenches
@@ -87,7 +86,7 @@ to [bind UI workbenches in] {a pointer to UI source workspace:workspace}:
 to [present UI workbenches in] {a pointer to UI source workspace:workspace} [using] {a pointer to UI view:view}:
     set editor to workspace's editors
     loop while editor != (0 as a pointer to UI source editor):
-        if (editor's workbench != (0 as a pointer to UI source workbench)) and (UI source element (editor's node) is active within (editor's workbench's node) in (workspace's instance)):
+        if (editor's workbench != (0 as a pointer to UI source workbench)) and (UI source element (editor's node) is active within (workspace's instance's description) in (workspace's instance)):
             set bench to editor's workbench
             set layout to the UI layout for element (editor's node) in (view's layout)
             set large to (layout's bounds' width >= 700.0) and (layout's bounds' height >= 350.0)
@@ -101,7 +100,7 @@ to [present UI workbenches in] {a pointer to UI source workspace:workspace} [usi
             set visible to large or (bench's output started or (problems or bench's panel requested))
             set UI value of (the UI element labeled "Workbench panel body" in (bench's node)) in (workspace's instance) to (0 if visible, else -1)
             if (large = false) and (bench's panel requested = false):
-                set UI value of (bench's selector) in (workspace's instance) to (2 if problems, else 3)
+                set UI value of (bench's selector) in (workspace's instance) to (2 if problems, else (3 if bench's output started, else 0))
         set editor to editor's next
 
 to [show UI workbench problems for] {a pointer to UI source editor:editor}:
@@ -114,9 +113,13 @@ to [show UI workbench debug information for] {a pointer to UI source editor:edit
     set editor's workbench's panel requested to true
     set UI value of (editor's workbench's selector) in (editor's workspace's instance) to 1
 
+to [show UI workbench panel] {integer:index} [in] {a pointer to UI source workbench:bench}:
+    set bench's panel requested to true
+    set UI value of (the UI element labeled "Workbench panel body" in (bench's node)) in (bench's workspace's instance) to 0
+    set UI value of (bench's selector) in (bench's workspace's instance) to index
+
 to [show UI workbench panel] {integer:index} [for] {a pointer to UI source editor:editor}:
-    set editor's workbench's panel requested to true
-    set UI value of (editor's workbench's selector) in (editor's workspace's instance) to index
+    show UI workbench panel index in (editor's workbench)
 
 to [clear UI workbench debug information for] {a pointer to UI source editor:editor}:
     set bench to editor's workbench

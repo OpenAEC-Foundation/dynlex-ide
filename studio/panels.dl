@@ -9,30 +9,29 @@ document Studio editors panel using no UI appearance:
             source pane "IDE source" containing "import lib/std.dl\n\nprint line \"Hello from DynLex.\"" with commands (Studio source commands named "Program execution controls") using IDE code appearance
         tab "Shader":
             source pane "Shader source" containing the default website shader source with commands (Studio source commands named "Shader execution controls") using IDE code appearance
+            region "Shader result" using IDE console appearance:
+                region "Shader preview header" using IDE console header appearance:
+                    paragraph "Shader preview" using IDE console title appearance
+                    command link "Size shader preview" titled "Size" with icon "" to "action:shader-preview-size" using IDE command appearance
+                    command link "Full screen preview" titled "Full screen" with icon "" to "action:shader-preview-fullscreen" using IDE command appearance
+                view group "Shader preview size" using no UI appearance:
+                    region "Shader preview dimensions" using IDE toolbar appearance:
+                        paragraph "Preview width label" containing "Width (px)" using IDE signal appearance
+                        text field "Shader preview width" containing "" using IDE preview dimension appearance
+                        paragraph "Preview height label" containing "Height (px)" using IDE signal appearance
+                        text field "Shader preview height" containing "" using IDE preview dimension appearance
+                        command link "Apply shader preview size" titled "Apply" with icon "" to "action:apply-shader-preview-size" using IDE command appearance
+                        command link "Reset shader preview size" titled "Reset size" with icon "" to "action:reset-shader-preview-size" using IDE command appearance
+                        paragraph "Shader preview size status" containing "" using IDE signal appearance
+                surface "IDE shader preview" using IDE preview appearance
 
 document Studio output panel using no UI appearance:
-    view group "IDE result" using no UI appearance:
-        region "Program result" using IDE console appearance:
-            region "Console header" using IDE console header appearance:
-                paragraph "Output" using IDE console title appearance
-                icon link "Console Copy" titled "Copy output" with icon "copy" to "action:copy-studio-output" using IDE command appearance
-                icon link "Console Clear" titled "Clear output" with icon "clear" to "action:clear-studio-output" using IDE command appearance
-            read only text surface "IDE output" containing "" using IDE console output appearance
-        region "Shader result" using IDE console appearance:
-            region "Shader preview header" using IDE console header appearance:
-                paragraph "Shader preview" using IDE console title appearance
-                command link "Size shader preview" titled "Size" with icon "" to "action:shader-preview-size" using IDE command appearance
-                command link "Full screen preview" titled "Full screen" with icon "" to "action:shader-preview-fullscreen" using IDE command appearance
-            view group "Shader preview size" using no UI appearance:
-                region "Shader preview dimensions" using IDE toolbar appearance:
-                    paragraph "Preview width label" containing "Width (px)" using IDE signal appearance
-                    text field "Shader preview width" containing "" using IDE preview dimension appearance
-                    paragraph "Preview height label" containing "Height (px)" using IDE signal appearance
-                    text field "Shader preview height" containing "" using IDE preview dimension appearance
-                    command link "Apply shader preview size" titled "Apply" with icon "" to "action:apply-shader-preview-size" using IDE command appearance
-                    command link "Reset shader preview size" titled "Reset size" with icon "" to "action:reset-shader-preview-size" using IDE command appearance
-                    paragraph "Shader preview size status" containing "" using IDE signal appearance
-            surface "IDE shader preview" using IDE preview appearance
+    region "Program result" using IDE console appearance:
+        region "Console header" using IDE console header appearance:
+            paragraph "Output" using IDE console title appearance
+            icon link "Console Copy" titled "Copy output" with icon "copy" to "action:copy-studio-output" using IDE command appearance
+            icon link "Console Clear" titled "Clear output" with icon "clear" to "action:clear-studio-output" using IDE command appearance
+        read only text surface "IDE output" containing "" using IDE console output appearance
 
 document Studio files panel using no UI appearance:
     region "Studio project" using IDE panel content appearance:

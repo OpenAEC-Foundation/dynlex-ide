@@ -55,7 +55,6 @@ to select website editor mode {integer:mode} in {a pointer to website state:stat
     stop website program 2 in state
     set instance to state's view's instance
     set the value of "IDE modes" in instance to mode
-    set the value of "IDE result" in instance to mode
     set caption to "Build shader" if (mode = 1), else "Run program"
     set the text of "Run program" in instance to caption
     set the text of "IDE status" in instance to "Ready."

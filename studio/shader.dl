@@ -1,5 +1,6 @@
 import ../../../state.dl
 import configuration.dl
+import preview_layout.dl
 import ../../../shaders/program.dl
 import ../../../shaders/rendering.dl
 import ../../dynlex-ui/ui/texture_shapes.dl
@@ -84,6 +85,7 @@ to receive the website shader preview {a pointer to JSON value:response} in {a p
     set rendering's active to false
     set rendering's mesh width to 0
     set rendering's texture to a new UI texture
+    set the "Full screen preview" control in (state's view's instance) enabled true
     set program to state's programs + 2
     set program's phase to 3
     set program's request to 0
@@ -111,19 +113,29 @@ to reset the website shader preview in {a pointer to website state:state}:
 to paint the website shader preview {a pointer to UI canvas frame:painting}:
     set state to the website state in (painting's instance)
     set rendering to the address of (state's shader editor's preview)
-    if rendering's resource = (0 as a pointer):
-        return nothing
-    set width to the maximum of 1 and ((painting's bounds' width * state's view's pixel scale) as an integer)
-    set height to the maximum of 1 and ((painting's bounds' height * state's view's pixel scale) as an integer)
-    set layout to the UI layout labeled "IDE shader preview" in (state's view's layout)
-    draw UI texture (the rendered website shader rendering sized width by height in (state's view)) in (painting's bounds) rounded by (layout's appearance's radius) in (UI ink 255 255 255) on (painting's frame)
+    set view to state's view
+    set box to painting's bounds
+    if rendering's resource != (0 as a pointer):
+        # Keep enlarged previews within a 1080p pixel budget on dense displays.
+        set span to the maximum of (box's width) and (box's height)
+        set limit to the minimum of (4096.0 / span) and (the square root of (2073600.0 / (box's width * box's height)))
+        set scale to the minimum of (view's pixel scale) and limit
+        set width to the maximum of 1 and ((box's width * scale) as an integer)
+        set height to the maximum of 1 and ((box's height * scale) as an integer)
+        set radius to 0.0 if state's shader editor's preview full screen, else 6.0
+        draw UI texture (the rendered website shader rendering sized width by height in view) in box rounded by radius in (UI ink 255 255 255) on (painting's frame)
+    if state's shader editor's preview full screen = false:
+        paint the Studio preview grip within box on (painting's frame)
 
 to advance the website shader preview in {a pointer to website state:state}:
     set view to state's view
     set visible to false
     if (state's route = "/ide/index.html") and (the website editor uses shaders in state):
-        set canvas to the UI layout labeled "IDE shader preview" in (view's layout)
-        set visible to ((canvas's painted bounds' y + canvas's painted bounds' height) > 0.0) and (canvas's painted bounds' y < view's height)
+        set canvas to the Studio shader pane in view
+        if state's shader editor's preview full screen:
+            fit the Studio full screen surface in view
+            set canvas to the UI layout labeled "Full screen shader preview" in (view's layout)
+        set visible to (canvas's paint generation = view's paint count) and ((canvas's hit bounds' width > 0.0) and (canvas's hit bounds' height > 0.0))
     advance website shader (the address of (state's shader editor's preview)) visible visible in view
 
 to stop the Studio preview in {a pointer to website state:state}:

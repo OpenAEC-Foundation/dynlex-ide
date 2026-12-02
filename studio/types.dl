@@ -17,6 +17,12 @@ class:
         preview revision as an integer
         preview as website shader view
         pending program as a pointer to JSON value
+        preview resize mode as an integer
+        preview resize anchor as UI point
+        preview resize size as UI point
+        preview full screen as a boolean
+        preview full screen pending as a boolean
+        preview scroll as a floating-point number
 
 the default website shader source means: "import lib/shader_art.dl\n\nset red to 0.5 + 0.5 * (the sine of (the shader time))\nset green to the fragment y coordinate / (the shader height)\nset blue to the fragment x coordinate / (the shader width)\nset the fragment color with a red channel of red, a green channel of green, a blue channel of blue and an alpha channel of 1.0\n"
 

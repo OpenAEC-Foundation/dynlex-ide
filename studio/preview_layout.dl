@@ -1,0 +1,167 @@
+import configuration.dl
+import ../../dynlex-ui/ui/document_canvas_size.dl
+import ../../dynlex-ui/ui/input.dl
+import ../../dynlex-ui/ui/shapes.dl
+import lib/json_builders.dl
+
+the smallest Studio preview dimension means: 64.0
+the largest Studio preview dimension means: 4096.0
+
+to get the Studio shader pane in {a pointer to UI view:view}:
+    return the UI layout labeled "IDE shader preview" in (view's layout)
+
+to get the Studio preview grip in {UI bounds:box}:
+    return UI box at ((box's x + box's width) - 26.0) ((box's y + box's height) - 26.0) sized 26.0 26.0
+
+to paint the Studio preview grip within {UI bounds:box} on {UI frame:frame}:
+    set handle to the Studio preview grip in box
+    set left to handle's x
+    set top to handle's y
+    set ink to UI ink 245 245 249
+    draw a rounded UI box handle with radius 5.0 in (UI ink 22 26 37) on frame
+    for each inset in [7.0, 12.0, 17.0]:
+        set first to a UI point at (left + 20.0) and (top + inset)
+        set second to a UI point at (left + inset) and (top + 20.0)
+        draw a UI stroke from first to second with width 1.5 from ink to ink on frame
+
+to show the Studio preview dimensions {UI bounds:box} in {a pointer to UI instance:instance}:
+    set the text of "Shader preview width" in instance to (formatted "{box's width as an integer}")
+    set the text of "Shader preview height" in instance to (formatted "{box's height as an integer}")
+    set the text of "Shader preview size status" in instance to ""
+
+to get the Studio dimension from {C string:label} in {a pointer to UI instance:instance}:
+    set entry to the UI value for (the control labeled label in instance) in instance
+    parse (entry's text) as JSON and set parsed to it
+    if parsed failed:
+        return 0.0
+    set number to the value of parsed
+    set numeric to the signed 64 bit JSON integer read from number
+    free number
+    if numeric failed:
+        return 0.0
+    return (the signed 64 bit integer value of numeric) as a floating-point number
+
+to apply Studio preview size {UI point:size} in {a pointer to UI view:view}:
+    set pane to the Studio shader pane in view
+    set width to the minimum of (pane's available width) and (the maximum of (the smallest Studio preview dimension) and size's x)
+    set height to size's y
+    clamp height between (the smallest Studio preview dimension) and (the largest Studio preview dimension)
+    size document UI canvas pane to width by height in view
+
+to request Studio preview full screen {boolean:active} in {a pointer to website state:state}:
+    if state's shader editor's preview full screen pending:
+        return nothing
+    set state's shader editor's preview full screen pending to true
+    request "studio-fullscreen" containing (a JSON object containing [JSON flag "active" is active]) for purpose 30 indexed 0 in state
+
+to leave the Studio full screen preview in {a pointer to website state:state}:
+    if state's shader editor's preview full screen:
+        request Studio preview full screen false in state
+
+to show Studio preview full screen {boolean:active} in {a pointer to website state:state}:
+    set editor to the address of (state's shader editor)
+    if active and ((state's route != "/ide/index.html") or ((the website editor uses shaders in state) = false)):
+        request Studio preview full screen false in state
+        return nothing
+    if active = editor's preview full screen:
+        return nothing
+    set view to state's view
+    set editor's preview full screen to active
+    set editor's preview resize mode to 0
+    if active:
+        set editor's preview scroll to view's layout's scroll position
+        set the value of "Studio presentation" in (view's instance) to 1
+        fit the Studio full screen surface in view
+    else:
+        set the value of "Studio presentation" in (view's instance) to 0
+        set view's layout's scroll position and view's layout's scroll target to editor's preview scroll
+    request a UI redraw in view
+
+to fit the Studio full screen surface in {a pointer to UI view:view}:
+    set canvas to the UI layout labeled "Full screen shader preview" in (view's layout)
+    size document UI canvas canvas to (view's width as a floating-point number) by (view's height as a floating-point number) in view
+
+to get [follow Studio preview layout action] {string:destination} [in] {a pointer to website state:state}:
+    set view to state's view
+    set instance to view's instance
+    if destination = "action:shader-preview-fullscreen":
+        request Studio preview full screen true in state
+        return true
+    if destination = "action:exit-shader-preview-fullscreen":
+        request Studio preview full screen false in state
+        return true
+    if destination = "action:shader-preview-size":
+        set open to (the value of "Shader preview size" in instance) = 0
+        if open = false:
+            set pane to the Studio shader pane in view
+            show the Studio preview dimensions (pane's bounds) in instance
+        set the value of "Shader preview size" in instance to (-1 if open, else 0)
+        return true
+    if destination = "action:reset-shader-preview-size":
+        size document UI canvas (the Studio shader pane in view) to 0.0 by 0.0 in view
+        set the value of "Shader preview size" in instance to -1
+        return true
+    if destination = "action:apply-shader-preview-size":
+        set width to the Studio dimension from "Shader preview width" in instance
+        set height to the Studio dimension from "Shader preview height" in instance
+        if ((the smallest Studio preview dimension <= width <= the largest Studio preview dimension) and (the smallest Studio preview dimension <= height <= the largest Studio preview dimension)) = false:
+            set the text of "Shader preview size status" in instance to "Enter dimensions from 64 to 4096 px."
+            return true
+        apply Studio preview size (a UI point at width and height) in view
+        set the value of "Shader preview size" in instance to -1
+        return true
+    return false
+
+to get read Studio preview layout {a pointer:context} in {a pointer to UI view:view}:
+    set state to context as a pointer to website state
+    set editor to the address of (state's shader editor)
+    if editor's preview full screen:
+        if (view's input kind = 3) and (view's key press = the UI escape key):
+            request Studio preview full screen false in state
+            return true
+        return false
+    if (state's route != "/ide/index.html") or ((the website editor uses shaders in state) = false):
+        set editor's preview resize mode to 0
+        return false
+    if (view's input kind = 7) or (view's input kind = 15):
+        set editor's preview resize mode to 0
+        return false
+    set mode to editor's preview resize mode
+    if (mode = 1) and ((view's input kind = 2) and (view's input code = 0)):
+        set editor's preview resize mode to 0
+        return true
+    set cursor to the UI cursor in view
+    if (mode = 2) and ((view's input kind = 1) and (cursor's x < 0.0)):
+        set editor's preview resize mode to 0
+        return true
+    set mouse to (view's input kind = 2) and (view's input code = 1)
+    set touch to (view's input kind = 5) and (view's input code = 1)
+    if (mode = 0) and (mouse or touch):
+        set pane to the Studio shader pane in view
+        if pane's paint generation != view's paint count:
+            return false
+        set grip to the UI intersection of (the Studio preview grip in (pane's painted bounds)) and (pane's hit bounds)
+        if (cursor is inside grip) = false:
+            return false
+        set editor's preview resize anchor to cursor
+        set editor's preview resize size to a UI point at (pane's bounds' width) and (pane's bounds' height)
+        set mode to 1 if mouse, else 2
+        set editor's preview resize mode to mode
+    set size to editor's preview resize size
+    if (mode = 1) and (view's input kind = 1):
+        set origin to editor's preview resize anchor
+        apply Studio preview size (a UI point at (size's x + (cursor's x - origin's x)) and (size's y + (cursor's y - origin's y))) in view
+        return true
+    if (mode = 2) and touch:
+        set size to a UI point at (size's x - view's scroll x) and (size's y - view's scroll y)
+        set editor's preview resize size to size
+        apply Studio preview size size in view
+        return true
+    return (mode = 1) and mouse
+
+to bind Studio preview layout in {a pointer to website state:state}:
+    set view to state's view
+    set instance to view's instance
+    set the value of "Shader preview size" in instance to -1
+    set the "Full screen preview" control in instance enabled false
+    ignore a UI overlay in view with context (state as a pointer) handling input ((the function named "read Studio preview layout $ in $") as a pointer) painting (0 as a pointer) closing (0 as a pointer)

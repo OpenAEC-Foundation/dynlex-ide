@@ -210,3 +210,24 @@ appearance IDE preview appearance:
     height is 180
     background is UI ink 9 11 18
     corner radius is 6
+
+appearance IDE preview dimension appearance:
+    use IDE field appearance
+    minimum width is 85
+    maximum width is 100
+
+appearance IDE full screen preview appearance:
+    flow is overlay
+    background is UI ink 9 11 18
+
+appearance IDE full screen surface appearance:
+    background is UI ink 9 11 18
+
+appearance IDE full screen controls appearance:
+    flow is horizontal
+    padding is 12
+
+appearance IDE exit full screen appearance:
+    use IDE command appearance
+    background is UI ink 22 26 37
+    text is UI ink 250 250 249

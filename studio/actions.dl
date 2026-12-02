@@ -20,6 +20,8 @@ to get follow Studio action {string:destination} in {a pointer to website state:
         else:
             run website program 2 in state
         return true
+    if follow Studio preview layout action destination in state:
+        return true
     if follow Studio chrome action destination in state:
         return true
     if follow Studio debug action destination in state:
@@ -48,6 +50,8 @@ to get follow Studio action {string:destination} in {a pointer to website state:
     return false
 
 to select website editor mode {integer:mode} in {a pointer to website state:state}:
+    if mode = 0:
+        leave the Studio full screen preview in state
     stop website program 2 in state
     set instance to state's view's instance
     set the value of "IDE modes" in instance to mode
@@ -72,6 +76,7 @@ to notice website editor mode {a pointer to UI instance:instance}:
 
 to bind Studio controls in {a pointer to UI instance:instance}:
     initialize Studio chrome in (the website state in instance)
+    bind Studio preview layout in (the website state in instance)
     initialize Studio debugging in (the website state in instance)
     bind (the control labeled "Search libraries" in instance) in instance to (the function named "notice Studio library search $") for event 0
     bind (the control labeled "Available library" in instance) in instance to (the function named "notice Studio library selection $") for event 0
@@ -79,3 +84,4 @@ to bind Studio controls in {a pointer to UI instance:instance}:
     bind (the control labeled "Shader source" in instance) in instance to (the function named "notice website source edit $") for event 0
     bind (the control labeled "IDE modes" in instance) in instance to (the function named "notice website editor mode $") for event 0
     bind (the control labeled "IDE shader preview" in instance) in instance to (the function named "paint the website shader preview $") for event 1
+    bind (the control labeled "Full screen shader preview" in instance) in instance to (the function named "paint the website shader preview $") for event 1

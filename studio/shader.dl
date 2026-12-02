@@ -79,14 +79,13 @@ to receive the website shader preview {a pointer to JSON value:response} in {a p
     set rendering's program to editor's pending program
     set editor's pending program to @intrinsic("construct", a pointer to JSON value)
     set editor's preview revision to editor's compiling revision
-    set rendering's geometry to editor's description's geometry
     initialize loaded website shader data in rendering using (state's view)
     set rendering's seconds to 0.0
     set rendering's active to false
-    set rendering's mesh width to 0
     set rendering's texture to a new UI texture
     set the "Full screen preview" control in (state's view's instance) enabled true
     set program to state's programs + 2
+    show UI workbench output for (the website source editor in state)
     set program's phase to 3
     set program's request to 0
     set the text of "IDE status" in (state's view's instance) to (formatted "Shader compiled in {program's compile milliseconds} ms")

@@ -1,3 +1,4 @@
+import ../editor/workbench_data.dl
 import configuration.dl
 import ../editor/source_annotations.dl
 import ../../dynlex-ui/ui/text_marks.dl
@@ -29,8 +30,6 @@ to [clear the Studio pause in] {a pointer to website state:state}:
     if session's query != 0:
         ignore cancel website request (session's query) in state
         set session's query to 0
-    set session's paused to false
-    set session's pause to 0
     free session's snapshot
     free session's children
     free session's expanded
@@ -44,14 +43,8 @@ to [clear the Studio pause in] {a pointer to website state:state}:
 
 to [end Studio debugging in] {a pointer to website state:state}:
     if state's studio debug's active:
+        clear UI workbench debug information for (the website source editor in state)
         clear the Studio pause in state
-        set pending to state's requests
-        loop while pending != (0 as a pointer to website request):
-            set next to pending's next
-            if (pending's purpose = 26) and (pending's index = state's studio debug's invocation):
-                ignore cancel website request (pending's id) in state
-            set pending to next
-        set state's studio debug's resume at entry to false
         set state's studio debug's active to false
         set state's studio debug's invocation to 0
 
@@ -65,7 +58,7 @@ to [display Studio debug controls in] {a pointer to website state:state}:
     set instance to state's view's instance
     set enabled to (the website editor uses shaders in state) = false
     set active to session's active
-    set paused to active and (session's paused)
+    set paused to active and ((state's programs + 2)'s paused)
     set the "Debug program" control in instance enabled (enabled and (active = false))
     set the "Continue debugging" control in instance enabled paused
     set the "Pause debugging" control in instance enabled (active and ((paused = false) and ((state's programs + 2)'s phase = 2)))
@@ -160,15 +153,7 @@ to [append Studio debug variable] {a pointer to JSON value:variable} [at depth] 
 to [display the Studio debug frame in] {a pointer to website state:state}:
     set session to the address of (state's studio debug)
     set frames to session's snapshot
-    set stack to the string form of ""
-    set index to 0
-    loop while index < frames's length:
-        set frame to the JSON value at index index in frames
-        set prefix to "* " if index = session's selected frame, else "  "
-        set name to the JSON text named "name" in frame
-        set line to ((the JSON number named "line" in (the JSON member named "start" in (the JSON member named "range" in frame))) as an integer) + 1
-        set stack to formatted "{stack}{prefix}{name} · line {line}\n"
-        increment index
+    set stack to UI debugger stack text for frames selecting (session's selected frame)
     set frame to the JSON value at index (session's selected frame) in frames
     set variables to the JSON member named "variables" in frame
     set state's language's tools' runtime values to variables

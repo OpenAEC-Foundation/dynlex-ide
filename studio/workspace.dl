@@ -1,0 +1,47 @@
+import panels.dl
+
+document DynLex IDE using no UI appearance:
+    view group "Studio presentation" using no UI appearance:
+        region "Studio" using IDE workspace appearance:
+            region "Studio app bar" using IDE app bar appearance:
+                command link "Studio home" titled "DynLex Studio" with icon "" to "/index.html" using IDE identity appearance
+                region "Studio menus" using IDE menus appearance:
+                    command menu "File menu" titled "File" using IDE menu appearance:
+                        command link "Create file command" titled "New file" with icon "new-file" to "action:prompt-new-studio-file" using IDE command appearance
+                        command link "Rename file command" titled "Rename file" with icon "rename" to "action:prompt-rename-studio-file" using IDE command appearance
+                        command link "Delete file command" titled "Delete file" with icon "delete" to "action:prompt-delete-studio-file" using IDE command appearance
+                        command link "Save source" titled "Save source" with icon "save" to "action:save-source" using IDE command appearance
+                        command link "Add library command" titled "Add library" with icon "new-file" to "action:add-library" using IDE command appearance
+                    command menu "Run menu" titled "Run" using IDE menu appearance:
+                        command link "Run program" titled "Run program" with icon "play" to "action:run-ide" using IDE command appearance
+                        command link "Stop program" titled "Stop program" with icon "stop" to "action:stop-ide" using IDE command appearance
+                        command link "Copy output" titled "Copy output" with icon "copy" to "action:copy-studio-output" using IDE command appearance
+                        command link "Clear output" titled "Clear output" with icon "clear" to "action:clear-studio-output" using IDE command appearance
+                    command menu "Debug menu" titled "Debug" using IDE menu appearance:
+                        command link "Debug program" titled "Start debugging" with icon "debug" to "action:debug-ide" using IDE command appearance
+                        command link "Continue debugging" titled "Continue" with icon "play" to "action:debug-continue" using IDE command appearance
+                        command link "Pause debugging" titled "Pause" with icon "pause" to "action:debug-pause" using IDE command appearance
+                        command link "Step over" titled "Step over" with icon "step-over" to "action:debug-over" using IDE command appearance
+                        command link "Step into" titled "Step into" with icon "step-into" to "action:debug-into" using IDE command appearance
+                        command link "Step out" titled "Step out" with icon "step-out" to "action:debug-out" using IDE command appearance
+                        command link "Toggle breakpoint" titled "Toggle breakpoint" with icon "breakpoint" to "action:breakpoint-ide" using IDE command appearance
+                        command link "Clear breakpoints" titled "Clear breakpoints" with icon "clear-breakpoints" to "action:clear-breakpoints-ide" using IDE command appearance
+                    command menu "View menu" titled "View" using IDE menu appearance:
+                        command link "Show files" titled "Files" with icon "folder" to "action:studio-files" using IDE command appearance
+                        command link "Show debugger" titled "Debugger" with icon "debug" to "action:studio-debugger" using IDE command appearance
+                        command link "Show problems" titled "Problems" with icon "fix" to "action:studio-problems" using IDE command appearance
+                        command link "Toggle theme" titled "Light theme" with icon "colors" to "action:toggle-ide-theme" using IDE command appearance
+                    command menu "Help menu" titled "Help" using IDE menu appearance:
+                        command link "Keyboard shortcuts" titled "Keyboard shortcuts" with icon "keys" to "action:studio-shortcuts" using IDE command appearance
+                        command link "Language reference" titled "Language reference" with icon "docs" to "/wiki/index.html" using IDE command appearance
+                    icon link "Toolbar Save" titled "Save source (Ctrl+S)" with icon "save" to "action:save-source" using IDE command appearance
+            view group "Studio appearance notice" using no UI appearance:
+                paragraph "Studio appearance error" containing "An error occurred. Check the log." using IDE signal appearance
+            IDE workbench named "Studio workspace" editing ((Studio editors panel) wearing UI workbench editor area appearance) with panels ((IDE panels named "Studio inspector" with files (Studio files panel) debug (Studio debug panel) problems (Studio problems panel) output (Studio output panel) help (Studio help panel)) wearing UI workbench inspector area appearance) using UI workbench layout appearance
+            region "Studio status bar" using IDE status bar appearance:
+                paragraph "IDE status" containing "Ready." using IDE signal appearance
+                paragraph "IDE analysis" containing "Language service waiting." using IDE signal appearance
+        region "Studio full screen" using IDE full screen preview appearance:
+            surface "Full screen shader preview" using IDE full screen surface appearance
+            region "Studio full screen controls" using IDE full screen controls appearance:
+                command link "Exit full screen" titled "Exit full screen" with icon "" to "action:exit-shader-preview-fullscreen" using IDE exit full screen appearance

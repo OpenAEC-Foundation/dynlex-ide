@@ -15,7 +15,7 @@ to get follow Studio action {string:destination} in {a pointer to website state:
                 run website program 2 in state
         else if state's studio debug's active:
             if (state's programs + 2)'s executing:
-                set command to "continue" if state's studio debug's paused, else "pause"
+                set command to "continue" if (state's programs + 2)'s paused, else "pause"
                 send Studio debug command (the string form of command) in state
         else:
             run website program 2 in state

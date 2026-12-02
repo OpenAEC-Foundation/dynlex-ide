@@ -19,7 +19,7 @@ The **File**, **Run**, **Debug**, **View** and **Help** menus group Studio's com
 
 Studio’s **Files** panel shows the current program or shader project. Choose **File → New file**, enter a project-relative path such as `tools/math.dl`, then press Enter or choose **Create file**. Escape cancels the form. Select a file to edit it. **File → Rename file** accepts a new path, including a different directory. Update source imports that refer to the old name. **Delete file** asks for confirmation. Expand **Libraries** to browse the read-only modules supplied by this build.
 
-Run always compiles the project entry with all its files. Studio saves editable projects in this browser and keeps shared examples in separate drafts. Use **File → Save source**, the Save icon, or Ctrl+S (Cmd+S on macOS) to download the current project file. Program output appears in the console below the editor, with Copy and Clear controls.
+Run always compiles the project entry with all its files. Studio saves editable projects in this browser and keeps shared examples in separate drafts. Use **File → Save source**, the Save icon, or Ctrl+S (Cmd+S on macOS) to download the current project file. The Output panel opens when execution starts, with Copy and Clear controls. Panel tabs hide when the editor instance is small; its output still appears after running.
 
 Right-click a symbol and choose **Go to definition**, or use F12. Ctrl-click on Windows or Linux, or Cmd-click on macOS, opens the definition directly. On an import path, this opens the file that the compiler resolved. **Back** or Alt+Left returns to the previous location.
 
@@ -59,7 +59,9 @@ IndexedDB. Use Ctrl+. on a missing library import to open the same picker.
 
 The `editor/` library depends on [dynlex-ui](https://github.com/OpenAEC-Foundation/dynlex-ui). Mount the two packages next to each other. Import `editor/control.dl` for a bare code editor, `editor/source_panes.dl` for a pane with navigation and Find/Replace, or `editor/source_tools.dl` for the workspace and language-service controller. See the [editor API](docs/editor.md).
 
-The `studio/` modules supply the IDE page, program execution, shader preview, source-link handling and appearance. The website supplies routing, services, application state and game-specific vocabulary.
+`editor/runnable.dl` supplies executable embedded IDEs with the same source-header Run/Pause/Stop controls and Files, Debug, Problems and Output panels. Each instance owns its panel state. `editor/workbench.dl` also accepts custom panel contents, such as a drawing preview beside ordinary console output.
+
+The `studio/` modules supply the full `DynLex IDE` component, program execution, shader preview, source-link handling and appearance. The website supplies routing, services, application state and game-specific vocabulary.
 
 ```sh
 python3 scripts/export_sdk.py --output build/dynlex-ide.zip

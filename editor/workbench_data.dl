@@ -1,0 +1,34 @@
+import source_workspace.dl
+
+# Both full and embedded views read the canonical project and debugger data.
+to [present runnable IDE files for] {a pointer to UI source editor:editor}:
+    set files to the UI application files of (editor's document's project)
+    set text to the string form of ""
+    loop index from 0 to (files's length):
+        set path to (the item at index in (files's members))'s name
+        set text to text + path + "\n"
+    free files
+    set target to the UI element labeled "Workbench files" in (editor's workbench's node)
+    set UI text of target in (editor's workspace's instance) to text
+
+to get [UI debugger stack text for] {a pointer to JSON value:frames} [selecting] {integer:selected}:
+    set stack to the string form of ""
+    loop index from 0 to (frames's length):
+        set frame to the JSON value at index index in frames
+        set prefix to "* " if index = selected, else "  "
+        set name to the JSON text named "name" in frame
+        set line to ((the JSON number named "line" in (the JSON member named "start" in (the JSON member named "range" in frame))) as an integer) + 1
+        set stack to formatted "{stack}{prefix}{name} · line {line}\n"
+    return stack
+
+to [present runnable IDE debug data] {a pointer to JSON value:frames} [for] {a pointer to UI source editor:editor}:
+    set text to UI debugger stack text for frames selecting 0
+    if frames's length > 0:
+        set variables to the JSON member named "variables" in (the JSON value at index 0 in frames)
+        loop index from 0 to (variables's length):
+            set variable to the JSON value at index index in variables
+            set name to the JSON text named "name" in variable
+            set value to the JSON text named "value" in variable
+            set text to formatted "{text}{name} = {value}\n"
+    set UI text of (the UI element labeled "Workbench debug" in (editor's workbench's node)) in (editor's workspace's instance) to text
+    show UI workbench debug information for editor

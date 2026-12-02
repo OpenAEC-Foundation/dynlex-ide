@@ -23,7 +23,7 @@ to get [the clicked Studio debug row of] {C string:label} [in] {a pointer to UI 
 to get [read Studio debugger] {a pointer:context} [in] {a pointer to UI view:view}:
     set state to context as a pointer to website state
     set session to the address of (state's studio debug)
-    if (state's route != "/ide/index.html") or (session's paused = false):
+    if (state's route != "/ide/index.html") or ((state's programs + 2)'s paused = false):
         return false
     set row to the clicked Studio debug row of "Debug stack" in view
     if row >= 0:

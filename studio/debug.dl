@@ -3,15 +3,12 @@ import debug_sources.dl
 
 to [send Studio debug command] {string:command} [in] {a pointer to website state:state}:
     set session to the address of (state's studio debug)
-    request "debugger" containing (a JSON object containing [
-        JSON text "command" is command, JSON number "invocation" is (session's invocation), JSON number "pause" is (session's pause)
-    ]) for purpose 26 indexed (session's invocation) in state
+    send website program command command for 2 in state
     if command != "pause":
         clear pending Studio debug source in state
         if session's query != 0:
             ignore cancel website request (session's query) in state
             set session's query to 0
-        set session's paused to false
         set state's language's tools' runtime values to 0 as a pointer to JSON value
         dismiss UI source hover (the address of (state's language's tools' hover)) in (state's view)
         set the text of "IDE status" in (state's view's instance) to "Running…"
@@ -22,7 +19,7 @@ to [send Studio debug command] {string:command} [in] {a pointer to website state
 to [debug the Studio program in] {a pointer to website state:state}:
     if prepare website program 2 in state:
         set state's studio debug's active to true
-        set state's studio debug's resume at entry to false
+        set (state's programs + 2)'s resume at entry to false
         set editor to the source editor of website program 2 in state
         set source to the UI main source of editor in (state's language) at (state's view's seconds) seconds
         compile website program 2 from source source using editor in state
@@ -34,7 +31,7 @@ to [send Studio breakpoints in] {a pointer to website state:state}:
         request "debugger" containing (a JSON object containing [
             JSON text "command" is "breakpoints", JSON number "invocation" is (session's invocation),
             JSON child "breakpoints" is (a copy of JSON-RPC node (session's breakpoints))
-        ]) for purpose 26 indexed (session's invocation) in state
+        ]) for purpose 26 indexed 2 in state
     display Studio breakpoints in state
 
 to [toggle the Studio breakpoint in] {a pointer to website state:state}:
@@ -83,20 +80,9 @@ to get [follow Studio debug action] {string:action} [in] {a pointer to website s
 
 to [receive Studio debug notification] {a pointer to JSON value:message} [in] {a pointer to website state:state}:
     set session to the address of (state's studio debug)
-    set invocation to (the JSON number named "invocation" in message) as an integer
-    if (session's active = false) or (session's invocation != invocation):
-        return nothing
-    if (session's resume at entry) and ((the JSON text named "type" in message) = "program-paused"):
-        set session's resume at entry to false
-        set session's pause to (the JSON number named "pause" in message) as an integer
-        send Studio debug command (the string form of "continue") in state
-        return nothing
-    clear the Studio pause in state
-    if (the JSON text named "type" in message) = "program-paused":
-        set session's paused to true
-        set session's pause to (the JSON number named "pause" in message) as an integer
+    if (state's programs + 2)'s paused:
         set session's selected frame to 0
-        set the value of "Studio inspector" in (state's view's instance) to 1
+        show UI workbench debug information for (the website source editor in state)
         free session's snapshot
         set session's snapshot to a copy of JSON-RPC node (the JSON member named "frames" in message)
         display the Studio debug frame in state
@@ -109,17 +95,17 @@ to [receive Studio debug notification] {a pointer to JSON value:message} [in] {a
 
 to [request Studio debug variables] {integer:reference} [starting at] {integer:start} [in] {a pointer to website state:state}:
     set session to the address of (state's studio debug)
-    require condition ((session's paused) and (session's query = 0)) reporting "Variable inspection requires one paused request"
+    require condition (((state's programs + 2)'s paused) and (session's query = 0)) reporting "Variable inspection requires one paused request"
     request "debugger" containing (a JSON object containing [
         JSON text "command" is "variables", JSON number "invocation" is (session's invocation),
-        JSON number "pause" is (session's pause), JSON number "reference" is reference,
+        JSON number "pause" is ((state's programs + 2)'s pause), JSON number "reference" is reference,
         JSON number "start" is start, JSON number "count" is 100
-    ]) for purpose 27 indexed (session's pause) in state
+    ]) for purpose 27 indexed ((state's programs + 2)'s pause) in state
     set session's query to state's requests' id
 
 to [receive Studio debug variables] {a pointer to JSON value:response} [for pause] {integer:pause} [in] {a pointer to website state:state}:
     set session to the address of (state's studio debug)
-    require condition ((session's paused) and (session's pause = pause)) reporting "Variable inspection outlived its pause"
+    require condition (((state's programs + 2)'s paused) and ((state's programs + 2)'s pause = pause)) reporting "Variable inspection outlived its pause"
     set session's query to 0
     set reference to (the JSON number named "reference" in response) as an integer
     set key to formatted "{reference}"

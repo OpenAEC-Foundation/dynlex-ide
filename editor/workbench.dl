@@ -111,8 +111,16 @@ to [show UI workbench problems for] {a pointer to UI source editor:editor}:
 
 to [show UI workbench debug information for] {a pointer to UI source editor:editor}:
     set editor's workbench's debug available to true
+    set editor's workbench's panel requested to true
     set UI value of (editor's workbench's selector) in (editor's workspace's instance) to 1
 
 to [show UI workbench panel] {integer:index} [for] {a pointer to UI source editor:editor}:
     set editor's workbench's panel requested to true
     set UI value of (editor's workbench's selector) in (editor's workspace's instance) to index
+
+to [clear UI workbench debug information for] {a pointer to UI source editor:editor}:
+    set bench to editor's workbench
+    set bench's debug available to false
+    if (the UI value for (bench's selector) in (editor's workspace's instance))'s number = 1:
+        set bench's panel requested to false
+        set UI value of (bench's selector) in (editor's workspace's instance) to (3 if bench's output started, else 0)

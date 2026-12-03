@@ -19,6 +19,6 @@ the UI workbench debug panel means: read only text surface "Workbench debug" con
 UI workbench problems named {C string:name} means: read only text surface name containing "" using UI workbench data appearance
 UI workbench output named {C string:name} reporting {C string:status} with preview {UI reference:preview} means: (a UI container of kind 41 containing [
     preview,
-    read only text surface name containing "" using UI workbench data appearance,
-    paragraph status containing "" using UI workbench data appearance
+    UI workbench text row named "Workbench console row" containing (read only text surface name containing "" using UI workbench data appearance),
+    UI workbench text row named "Workbench status row" containing (paragraph status containing "" using UI workbench data appearance)
 ]) wearing UI workbench appearance

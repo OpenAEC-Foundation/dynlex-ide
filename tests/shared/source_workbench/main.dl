@@ -54,6 +54,22 @@ free reports
 present UI workbenches in workspace using (the address of view)
 require condition ((the UI value for tab in (the address of instance))'s number = -1) reporting "Cleared source diagnostics retained Problems"
 require condition ((the UI value for body in (the address of instance))'s number = -1) reporting "An idle compact IDE retained its cleared Problems panel"
+set {console row} to the UI element labeled "Workbench console row" in (bench's node)
+set {status row} to the UI element labeled "Workbench status row" in (bench's node)
+require condition ((console row != (0 as UI reference)) and (status row != (0 as UI reference))) reporting "Console text has no collapsible shared rows"
+show UI workbench output for editor
+present UI workbenches in workspace using (the address of view)
+for each row in [console row, status row]:
+    require condition ((the UI value for row in (the address of instance))'s number = -1) reporting "An empty console row reserves space"
+set UI text of (the UI element labeled "Output" in (bench's node)) in (the address of instance) to "64\n"
+present UI workbenches in workspace using (the address of view)
+require condition ((the UI value for console row in (the address of instance))'s number = 0) reporting "Printed output remains hidden"
+require condition ((the UI value for status row in (the address of instance))'s number = -1) reporting "Output exposed an empty status row"
+set UI text of (the UI element labeled "Status" in (bench's node)) in (the address of instance) to "Compiled in 4 ms · ran in 2 ms"
+set UI text of (the UI element labeled "Output" in (bench's node)) in (the address of instance) to ""
+present UI workbenches in workspace using (the address of view)
+require condition ((the UI value for console row in (the address of instance))'s number = -1) reporting "Cleared console output reserves space"
+require condition ((the UI value for status row in (the address of instance))'s number = 0) reporting "Hiding empty output concealed execution status"
 release UI layout (view's layout)
 free UI source workspace workspace
 close the address of instance

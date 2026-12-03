@@ -30,6 +30,16 @@ appearance UI workbench data appearance:
     font size is 14
     minimum height is 24
 
+UI workbench text row named {C string:name} containing {UI reference:content} means: (a UI component 49 labeled name styled "source-output-row" at 0 0 sized 0 by 0 containing [content]) wearing UI workbench appearance
+
+to [present UI workbench text rows within] {UI reference:node} [in] {a pointer to UI instance:instance}:
+    if node's variant = "source-output-row":
+        set content to the UI child at 0 in node
+        set UI value of node in instance to (0 if (the UI value for content in instance)'s text's length > 0, else -1)
+    else:
+        loop index from 0 to (node's count):
+            present UI workbench text rows within (the UI child at index in node) in instance
+
 IDE panels named {C string:name} with files {UI reference:files} debug {UI reference:debug} problems {UI reference:problems} output {UI reference:output} help {UI reference:help} using {UI appearance reference:appearance} means: (a UI container of kind 41 containing [
     (a UI container of kind 49 containing [
         (a UI container of kind 41 containing [
@@ -90,6 +100,7 @@ to [present UI workbenches in] {a pointer to UI source workspace:workspace} [usi
     loop while editor != (0 as a pointer to UI source editor):
         if (editor's workbench != (0 as a pointer to UI source workbench)) and (UI source element (editor's node) is active within (workspace's instance's description) in (workspace's instance)):
             set bench to editor's workbench
+            present UI workbench text rows within (the UI child at 3 in (bench's selector)) in (workspace's instance)
             set layout to the UI layout for element (editor's node) in (view's layout)
             set large to (layout's bounds' width >= 700.0) and (layout's bounds' height >= 350.0)
             set UI value of (the UI element labeled "Workbench panel tabs" in (bench's node)) in (workspace's instance) to (0 if large, else -1)

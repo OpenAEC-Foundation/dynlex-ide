@@ -31,7 +31,7 @@ document Studio output panel using no UI appearance:
             paragraph "Output" using IDE console title appearance
             icon link "Console Copy" titled "Copy output" with icon "copy" to "action:copy-studio-output" using IDE command appearance
             icon link "Console Clear" titled "Clear output" with icon "clear" to "action:clear-studio-output" using IDE command appearance
-        read only text surface "IDE output" containing "" using IDE console output appearance
+        UI workbench text row named "Workbench console row" containing (read only text surface "IDE output" containing "" using IDE console output appearance)
 
 document Studio files panel using no UI appearance:
     region "Studio project" using IDE panel content appearance:

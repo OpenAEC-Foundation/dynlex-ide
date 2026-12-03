@@ -70,6 +70,11 @@ set UI text of (the UI element labeled "Output" in (bench's node)) in (the addre
 present UI workbenches in workspace using (the address of view)
 require condition ((the UI value for console row in (the address of instance))'s number = -1) reporting "Cleared console output reserves space"
 require condition ((the UI value for status row in (the address of instance))'s number = 0) reporting "Hiding empty output concealed execution status"
+set editor's diagnostics to the UI element labeled "Problems" in (bench's node)
+fail UI source workspace workspace
+present UI source workspace workspace using (the default UI source token theme)
+require condition ((the UI value for (editor's diagnostics) in (the address of instance))'s text = "An error occurred. Check the log.") reporting "Language failure is invisible without an analysis-status control"
+require condition ((the UI value for (the UI element labeled "Status" in (bench's node)) in (the address of instance))'s text = "Compiled in 4 ms · ran in 2 ms") reporting "Language failure replaced execution status"
 release UI layout (view's layout)
 free UI source workspace workspace
 close the address of instance

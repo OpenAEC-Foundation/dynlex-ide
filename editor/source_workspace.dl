@@ -203,10 +203,15 @@ to [present UI source workspace] {a pointer to UI source workspace:workspace} [u
         set failed to (workspace's client's phase = 8) or (document's available = false)
         if active:
             if ((entry's shown = false) or (entry's diagnostics generation != document's diagnostic generation)) or ((entry's complete != complete) or (entry's failed != failed)):
+                set failure to the string form of ""
+                if failed:
+                    set failure to (the string form of "An error occurred. Check the log.") if (workspace's client's phase = 8), else (the string form of "Source unavailable.")
                 if entry's diagnostics != @intrinsic("construct", UI reference):
                     set text to the UI source diagnostic text of document
                     if complete and (text's length = 0):
                         set text to entry's clean text
+                    if failed:
+                        set text to failure
                     set UI text of (entry's diagnostics) in instance to text
                 if entry's status != @intrinsic("construct", UI reference):
                     set text to the string form of "Analyzing…"
@@ -216,7 +221,7 @@ to [present UI source workspace] {a pointer to UI source workspace:workspace} [u
                         if count > 0:
                             set text to (the string form of "1 problem") if (count = 1), else (formatted "{count} problems")
                     if failed:
-                        set text to (the string form of "An error occurred. Check the log.") if (workspace's client's phase = 8), else (the string form of "Source unavailable.")
+                        set text to failure
                     set UI text of (entry's status) in instance to text
                 set entry's diagnostics generation to document's diagnostic generation
                 set entry's complete to complete

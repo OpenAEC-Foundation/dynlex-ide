@@ -46,7 +46,7 @@ function open search laboratory:
     execute:
         set state to storage for one slot initialized with (a new search laboratory state)
         set instance to storage for one slot initialized with (an instance of search laboratory with state state)
-        set view to storage for one slot initialized with (a UI view of instance sized 800 by 700 using fonts "assets/fonts/NotoSans-Regular.ttf" and "assets/fonts/NotoSans-SemiBold.ttf" with the browser UI driver)
+        set view to storage for one slot initialized with (a UI view of instance sized 800 by 700 using system fonts with the browser UI driver)
         set state's workspace to a UI source workspace in instance rooted at "file:///workspace"
         enable UI source tools for (state's workspace) in view
         update UI frames in view using (the function named "update search laboratory $")

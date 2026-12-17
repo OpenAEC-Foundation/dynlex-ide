@@ -2,13 +2,16 @@ import source_workspace.dl
 import source_completions.dl
 import ../../dynlex-ui/ui/text_input.dl
 
+the explicit UI completion hint means: "↑ ↓ choose · Tab/Enter insert · Esc close"
+the automatic UI completion hint means: "Tab insert · ↑ ↓ choose · Esc close"
+
 to [execute UI source command] {a pointer to JSON value:command} [in] {a pointer to UI source tools:tools}:
     if tools's command handler != (0 as a pointer):
         if @intrinsic("call pointer", tools's command handler, a boolean, command, tools):
             return nothing
     set name to the JSON text named "command" in command
     if name = "editor.action.triggerSuggest":
-        request UI source completions in tools
+        request UI source completions in tools automatically true matching ""
     else:
         set parameters to a JSON object containing [JSON text "command" is name]
         if command has JSON member named "arguments":
@@ -16,7 +19,7 @@ to [execute UI source command] {a pointer to JSON value:command} [in] {a pointer
         ignore request UI source feature "workspace/executeCommand" with parameters parameters in (tools's document)
         free parameters
 
-to [request UI source completions in] {a pointer to UI source tools:tools}:
+to [request UI source completions in] {a pointer to UI source tools:tools} [automatically] {boolean:automatic} [matching] {string:prefix}:
     if ((tools's document's writable = false) or (tools's document's available = false)) or ((the UI element (tools's node) accepts edits in (tools's view's instance)) = false):
         dismiss UI source tools tools
         set tools's edited to false
@@ -26,9 +29,11 @@ to [request UI source completions in] {a pointer to UI source tools:tools}:
     begin UI source interaction in tools
     set tools's query to request UI source feature "textDocument/completion" at byte (tools's position) in (tools's document)
     set tools's mode to 1
-    set tools's choices' accepts tab to true
-    show UI choice popover (the address of (tools's choices)) reporting "Finding suggestions…" with hint "↑ ↓ choose  ·  Enter insert  ·  Esc close" in (tools's view)
-    animate UI view (tools's view)
+    set tools's automatic to automatic
+    set tools's completion prefix to prefix
+    set tools's accepts enter to automatic = false
+    if automatic = false:
+        show UI choice popover (the address of (tools's choices)) reporting "Finding suggestions…" with hint (the explicit UI completion hint) in (tools's view)
 
 to [accept the UI source completion in] {a pointer to UI source tools:tools}:
     set query to tools's query

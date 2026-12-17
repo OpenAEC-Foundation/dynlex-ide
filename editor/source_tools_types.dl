@@ -23,6 +23,9 @@ class:
         mode as an integer
         position as an integer
         choices as UI choice popover
+        automatic as a boolean
+        completion prefix as a string
+        accepts enter as a boolean
         edited as a boolean
         composed as a boolean
         deadline as a floating-point number

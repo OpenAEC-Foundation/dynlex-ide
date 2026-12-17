@@ -1,15 +1,53 @@
 import source_changes.dl
 
+to get [UI source code point] {integer:code} [belongs to a word]:
+    return (((65 <= code <= 90) or (97 <= code <= 122)) or ((48 <= code <= 57) or (code = 95))) or (code >= 128)
+
+# Only inspect the current line, after the edit has settled. The language
+# service still decides which patterns and names are in scope.
+to get [the automatic UI source prefix at byte] {integer:caret} [in] {string:source}:
+    if caret < source's length:
+        if UI source code point ((the UTF8 character at caret in source)'s code) belongs to a word:
+            return the string form of ""
+    set index to caret
+    loop while (index > 0) and (((the character at (index - 1) in source) as an integer) != 10):
+        decrement index
+    set start to index
+    set count to 0
+    set quoted to false
+    set escaped to false
+    loop while index < caret:
+        set character to the UTF8 character at index in source
+        set code to character's code
+        if quoted:
+            if escaped:
+                set escaped to false
+            else if code = 92:
+                set escaped to true
+            else if code = 34:
+                set quoted to false
+        else if code = 35:
+            return the string form of ""
+        else if UI source code point code belongs to a word:
+            if count = 0:
+                set start to index
+            increment count
+        else:
+            set quoted to code = 34
+            set count to 0
+        set index to character's next
+    if quoted or (count < 2):
+        return the string form of ""
+    set initial to (the UTF8 character at start in source)'s code
+    if 48 <= initial <= 57:
+        return the string form of ""
+    return the substring of source from start spanning (caret - start) bytes
+
 to get [UI source text] {string:inserted} [can trigger completion]:
     if inserted's length = 0:
         return false
     set character to the UTF8 character at 0 in inserted
-    return (character's valid and (character's next = inserted's length)) and ((character's code >= 32) and (character's code != 127))
-
-# Compare Unicode boundaries so browser replacement edits and native character
-# input follow one policy. Bulk paste, deletion and line breaks do not open it.
-to get [the UI source insertion from] {string:before} [to] {string:after}:
-    return (the UI source replacement from before to after)'s text
+    return (character's valid and (character's next = inserted's length)) and (UI source code point (character's code) belongs to a word)
 
 to get [UI source text] {string:inserted} [completes a composition]:
     if inserted's length = 0:

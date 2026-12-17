@@ -88,7 +88,7 @@ to get [read UI source tools] {a pointer:context} [in] {a pointer to UI view:vie
     set command to ((view's modifiers bitwise and 10) != 0) and ((view's modifiers bitwise and 4) = 0)
     if command and (view's key press = 32):
         if editable:
-            request UI source completions in tools
+            request UI source completions in tools automatically false matching ""
             return true
         return false
     if (view's input kind = 4) or (view's input kind = 13):
@@ -100,7 +100,11 @@ to get [read UI source tools] {a pointer:context} [in] {a pointer to UI view:vie
             set value to the UI value for (tools's node) in (view's instance)
             if value's undo != @intrinsic("construct", a pointer to UI text edit):
                 if (value's undo's before = previous) and (value's undo's after = value's text):
-                    set inserted to the UI source insertion from previous to (value's text)
+                    # The accepted platform edit already records both byte selections.
+                    set edit to value's undo
+                    set start to the minimum of (edit's caret) and (edit's anchor)
+                    if edit's after caret > start:
+                        set inserted to the substring of (edit's after) from start spanning (edit's after caret - start) bytes
         dismiss UI source tools tools
         set tools's edited to editable and ((UI source text inserted can trigger completion) or (tools's composed and (UI source text inserted completes a composition)))
         set tools's composed to false
@@ -111,9 +115,29 @@ to get [read UI source tools] {a pointer:context} [in] {a pointer to UI view:vie
         set tools's edited to editable and opened
         set tools's deadline to view's seconds + 0.12
         return false
+    if (view's key press >= 0) or ((view's input kind = 2) and view's down):
+        if tools's edited and (view's key press = 256):
+            set tools's edited to false
+            return true
+        set tools's edited to false
     if tools's mode = 0:
         return false
+    if tools's mode = 1:
+        set key to view's key press
+        if (key = 257) or (key = 258):
+            if ((view's modifiers != 0) or (tools's choices' rows = 0)) or ((key = 257) and (tools's accepts enter = false)):
+                dismiss UI source tools tools
+                return false
+        if (tools's choices' visible = false) and ((key >= 0) or ((view's input kind = 2) and view's down)):
+            dismiss UI source tools tools
+            return key = 256
+        if tools's automatic and ((key = 268) or (key = 269)):
+            dismiss UI source tools tools
+            return false
     set decision to read UI choice popover (the address of (tools's choices)) in view
+    if ((tools's mode = 1) and (decision = 1)) and (264 <= view's key press <= 267):
+        set tools's accepts enter to true
+        set tools's choices' hint to the explicit UI completion hint
     if decision = 3:
         dismiss UI source tools tools
         set tools's edited to false
@@ -178,21 +202,26 @@ to [update UI source tools in] {a pointer to UI source workspace:workspace}:
             dismiss UI source tools tools
     if tools's edited and (view's selection's composing = false):
         if view's seconds >= tools's deadline:
-            request UI source completions in tools
+            set tools's edited to false
+            if view's selection's caret = view's selection's anchor:
+                set prefix to the automatic UI source prefix at byte (view's selection's caret) in (tools's source)
+                if prefix != "":
+                    request UI source completions in tools automatically true matching prefix
         else:
-            animate UI view view
+            poll UI view view again
     if ((tools's mode = 1) or ((tools's mode = 3) or ((tools's mode = 4) or (tools's mode = 5)))) and (tools's query's ready):
         if tools's generation != tools's query's generation:
             if tools's mode = 1:
                 free tools's items
-                set tools's items to UI source completion items from (tools's query's result)
+                set tools's items to UI source completion items from (tools's query's result) automatically (tools's automatic) matching (tools's completion prefix)
                 clear UI choice popover (the address of (tools's choices)) in view
                 set tools's choices' accepts tab to true
                 set index to 0
                 loop while index < tools's items's length:
                     add UI choice (the JSON text named "label" in (the JSON value at index index in (tools's items))) enabled true to (the address of (tools's choices))
                     increment index
-                show UI choice popover (the address of (tools's choices)) reporting "" with hint "↑ ↓ choose  ·  Enter insert  ·  Esc close" in view
+                set hint to (the string form of (the explicit UI completion hint)) if (tools's accepts enter), else (the string form of (the automatic UI completion hint))
+                show UI choice popover (the address of (tools's choices)) reporting "" with hint hint in view
             else if tools's mode = 5:
                 collect UI source fix choices in tools
             else:

@@ -2,6 +2,12 @@ import ../../../editor/control.dl
 import ../../../../dynlex-ui/testing/driver.dl
 import ../../../editor/source_tools.dl
 
+require condition ((the automatic UI source prefix at byte 3 in "pri") = "pri") reporting "A prefix at column zero was skipped."
+require condition ((the automatic UI source prefix at byte 3 in "print") = "") reporting "Typing inside a word offered to duplicate its suffix."
+require condition ((the automatic UI source prefix at byte 5 in "# pri") = "") reporting "Comments requested suggestions."
+require condition ((the automatic UI source prefix at byte 4 in "\"pri") = "") reporting "Quoted text requested suggestions."
+require condition ((the automatic UI source prefix at byte 3 in "120") = "") reporting "A number requested suggestions."
+
 document example:
     editor "Source" containing "g" using no UI appearance
 
@@ -25,7 +31,20 @@ queue UI input of kind 4 key 0 at 0.0 0.0 with modifiers 0 containing "x" in (th
 ignore update UI view (the address of view)
 set view's seconds to 1.2
 update UI source tools in workspace
-require condition (workspace's tools' mode = 1) reporting "Typing one character did not request automatic completion."
+require condition (workspace's tools' mode = 0) reporting "A single letter requested automatic completion."
+queue UI input of kind 4 key 0 at 0.0 0.0 with modifiers 0 containing "y" in (the address of view)
+ignore update UI view (the address of view)
+set view's seconds to 1.4
+update UI source tools in workspace
+require condition ((workspace's tools' mode = 1) and (workspace's tools' choices' visible = false)) reporting "A typed prefix should query silently."
+queue UI input of kind 4 key 0 at 0.0 0.0 with modifiers 0 containing " " in (the address of view)
+ignore update UI view (the address of view)
+set view's seconds to 1.6
+update UI source tools in workspace
+require condition (workspace's tools' mode = 0) reporting "Whitespace triggered automatic suggestions."
+queue UI input of kind 3 key 32 at 0.0 0.0 with modifiers 2 containing "" in (the address of view)
+ignore update UI view (the address of view)
+require condition (workspace's tools' mode = 1) reporting "Manual suggestions require a prefix."
 queue UI input of kind 3 key 256 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
 ignore update UI view (the address of view)
 queue UI input of kind 4 key 0 at 0.0 0.0 with modifiers 0 containing "\n" in (the address of view)

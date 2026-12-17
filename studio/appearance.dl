@@ -96,7 +96,6 @@ appearance IDE code appearance:
     font is "assets/fonts/JetBrainsMono-400.ttf"
     font size is 14
     line spacing is 1.65
-    lines do not wrap
     when viewport is below 900:
         height is 360
     when viewport is below 700:

@@ -4,11 +4,32 @@ set document to a UI source document named "main.dl" at "file:///main.dl" prefix
 set late to a JSON object containing [JSON text "label" is "Zulu", JSON text "sortText" is "2"]
 set early to a JSON object containing [JSON text "label" is "Alpha", JSON text "sortText" is "1"]
 set response to a JSON object containing [JSON child "items" is (a JSON array containing [late, early])]
-set sorted to UI source completion items from response
+set sorted to UI source completion items from response automatically false matching ""
 free response
 require condition ((the JSON text named "label" in (the JSON value at index 0 in sorted)) = "Alpha") reporting "Completion ignored the server's sort order."
 require condition ((the JSON text named "label" in (the JSON value at index 1 in sorted)) = "Zulu") reporting "Sorting lost a completion item."
 free sorted
+
+set literal to a JSON object containing [JSON text "label" is "print ", JSON text "sortText" is "0_print "]
+set argument to a JSON object containing [JSON text "label" is "previous", JSON text "sortText" is "1_previous"]
+set local to a JSON object containing [JSON text "label" is "price", JSON text "sortText" is "2_price"]
+set operator to a JSON object containing [JSON text "label" is "+", JSON text "sortText" is "0_+"]
+set response to a JSON array containing [argument, local, operator, literal]
+set sorted to UI source completion items from response automatically true matching "pr"
+require condition ((sorted's length = 3) and ((the JSON text named "label" in (the JSON value at index 1 in sorted)) = "price")) reporting "Automatic matches should rank a literal and a visible variable before generic substitutions."
+free sorted
+set sorted to UI source completion items from response automatically true matching ""
+require condition ((sorted's length = 1) and ((the JSON text named "label" in (the JSON value at index 0 in sorted)) = "print ")) reporting "Continuation suggested operators or arbitrary arguments."
+free sorted
+set sorted to UI source completion items from response automatically true matching "print"
+require condition (sorted's length = 0) reporting "A finished word offered a redundant edit."
+free sorted
+for each label in ["prune", "produce", "program", "proceed", "practice"]:
+    add (a JSON object containing [JSON text "label" is label, JSON text "sortText" is ("0_" + (the string form of label))]) to the JSON array response
+set sorted to UI source completion items from response automatically true matching "pr"
+require condition ((sorted's length = 5) and ((the JSON text named "label" in (the JSON value at index 0 in sorted)) = "practice")) reporting "The automatic list should retain only the best five matches."
+free sorted
+free response
 
 set item to a JSON object containing [JSON text "label" is "print", JSON text "insertText" is "print "]
 set change to the UI source completion change for item at byte 8 in document

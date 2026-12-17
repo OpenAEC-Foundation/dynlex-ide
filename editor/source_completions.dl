@@ -1,4 +1,5 @@
 import source_edits.dl
+import lib/text.dl
 
 to get [UI source text] {string:left} [precedes] {string:right}:
     set index to 0
@@ -10,33 +11,54 @@ to get [UI source text] {string:left} [precedes] {string:right}:
         increment index
     return left's length < right's length
 
-to get [the UI completion sort key of] {a pointer to JSON value:item}:
+to get [the UI completion sort key of] {a pointer to JSON value:item} [automatically] {boolean:automatic}:
     if item has JSON member named "sortText":
-        return the JSON text named "sortText" in item
+        set key to the JSON text named "sortText" in item
+        # DynLex ranks literals 0, substitutions 1 and visible variables 2.
+        if automatic and (key starts with "1_"):
+            return "3_" + key
+        return key
     return the JSON text named "label" in item
 
-to get [UI source completion items from] {a pointer to JSON value:result}:
+to get [UI completion] {a pointer to JSON value:item} [extends] {string:prefix}:
+    set label to (the JSON text named "label" in item) trimmed
+    if prefix != "":
+        return (label's length > prefix's length) and (label starts with prefix)
+    # Following an accepted edit, only offer direct next words.
+    if (label = "") or (((the UI completion sort key of item automatically true) starts with "0_") = false):
+        return false
+    set code to (the UTF8 character at 0 in label)'s code
+    return (65 <= code <= 90) or (97 <= code <= 122)
+
+to get [UI source completion items from] {a pointer to JSON value:result} [automatically] {boolean:automatic} [matching] {string:prefix}:
     if result's kind = the JSON null kind:
         return a new JSON-RPC array
     set array to result
     if result's kind = the JSON object kind:
         set array to the JSON member named "items" in result
     require condition (array's kind = the JSON array kind) reporting "Completion must return a list of items"
-    set items to a copy of JSON-RPC node array
-    set index to 1
-    loop while index < items's length:
-        set item to the JSON value at index index in items
-        set key to the UI completion sort key of item
-        set cursor to index
-        set searching to true
-        loop while (cursor > 0) and searching:
-            set previous to the JSON value at index (cursor - 1) in items
-            if UI source text key precedes (the UI completion sort key of previous):
-                store previous into (items's items) at cursor
+    set items to a new JSON-RPC array
+    set limit to 5 if automatic, else (array's length)
+    set index to 0
+    loop while index < array's length:
+        set item to the JSON value at index index in array
+        if (automatic = false) or (UI completion item extends prefix):
+            set key to the UI completion sort key of item automatically automatic
+            set cursor to items's length
+            loop while (cursor > 0) and (UI source text key precedes (the UI completion sort key of (the JSON value at index (cursor - 1) in items) automatically automatic)):
                 decrement cursor
-            else:
-                set searching to false
-        store item into (items's items) at cursor
+            if cursor < limit:
+                if items's length < limit:
+                    add (a copy of JSON-RPC node item) to the JSON array items
+                else:
+                    free the JSON value at index (limit - 1) in items
+                    store (a copy of JSON-RPC node item) into (items's items) at (limit - 1)
+                set position to items's length - 1
+                set copy to the JSON value at index position in items
+                loop while position > cursor:
+                    store (the JSON value at index (position - 1) in items) into (items's items) at position
+                    decrement position
+                store copy into (items's items) at cursor
         increment index
     return items
 

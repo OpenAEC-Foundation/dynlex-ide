@@ -30,7 +30,6 @@ to [receive website language reply] {a pointer to JSON value:response} [at step]
     synchronize UI source workspace (state's language) at (state's view's seconds) seconds
     send website language work (the UI language reply response at step step in (state's language's client)) in state
     present website source colors in state
-    animate UI view (state's view)
 
 to [advance website language analysis in] {a pointer to website state:state}:
     advance website program visibility in state
@@ -45,7 +44,7 @@ to [advance website language analysis in] {a pointer to website state:state}:
         save changed Studio projects in state
         present Studio chrome in state
     if UI source workspace (state's language) awaits an edit deadline at (view's seconds) seconds:
-        animate UI view view
+        poll UI view view again
 
 to [notice website source edit] {a pointer to UI instance:instance}:
     set state to the website state in instance
@@ -59,4 +58,3 @@ to [notice website source edit] {a pointer to UI instance:instance}:
         set the text of "Run program" in instance to "Build shader"
     synchronize UI source workspace (state's language) at (state's view's seconds) seconds
     save changed Studio projects in state
-    animate UI view (state's view)

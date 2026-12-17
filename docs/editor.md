@@ -64,7 +64,13 @@ match marks occupy their own named layers, independently of execution and other
 application annotations.
 
 Enable `editor/source_tools.dl` once per workspace for completion and definition
-navigation. Right-click opens Go to Definition for the clicked token; Shift+F10 opens the context menu at the caret. Ctrl-click or Cmd-click looks up the symbol under the pointer. F12 uses the caret. Alt+Left returns through the location history. Visits retain each
+navigation. After two word characters, the editor offers up to five matches.
+Tab or a click accepts a visible suggestion. Enter starts a new line unless
+you chose a row with the arrow keys or opened the full list with Ctrl+Space
+or Cmd+Space. Escape dismisses the list so Tab can indent. After an edit
+such as completing `print`, the editor offers direct next words such as `line`.
+
+Right-click opens Go to Definition for the clicked token. Shift+F10 opens the context menu at the caret. Ctrl-click or Cmd-click looks up the symbol under the pointer. F12 uses the caret. Alt+Left returns through the location history. Visits retain each
 file's independent undo/redo, annotations, Unicode selection and scroll position.
 Imported sources are read-only; the main source's own read-only policy is restored
 on return.

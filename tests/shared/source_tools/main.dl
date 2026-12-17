@@ -54,9 +54,40 @@ loop while index < the length of labels:
     require condition ((value's undo != @intrinsic("construct", a pointer to UI text edit)) and (value's undo's next = @intrinsic("construct", a pointer to UI text edit))) reporting "Completion was not one undoable edit."
     require condition ((workspace's tools' query's queued) and (workspace's tools' query's revision = editor's document's revision)) reporting "The completion command did not request suggestions for the edited source."
     require condition (editor's document's prefix = prefix) reporting "Completion modified the editor's hidden context."
-    queue UI input of kind 3 key 256 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
+    set query to workspace's tools' query
+    free query's result
+    set next to a JSON object containing [JSON text "label" is "size ", JSON text "sortText" is "0_size"]
+    set query's result to a JSON array containing [next]
+    set query's queued to false
+    set query's ready to true
+    update UI source tools in workspace
+    ignore update UI view (the address of view)
+    require condition (surface's drawn contains "Tab insert") reporting "Automatic suggestions hid the Tab shortcut."
+    set key to 257 if (index = 0), else 258
+    queue UI input of kind 3 key key at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
     process UI input in (the address of view)
-    require condition ((workspace's tools' mode = 0) and (view's closed = false)) reporting "Dismissing suggestions closed the window."
+    if index = 0:
+        require condition (value's text = "get the \n") reporting "An automatic suggestion stole Enter."
+        queue UI input of kind 3 key 258 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
+        process UI input in (the address of view)
+        require condition (value's text = "get the \n    ") reporting "Tab did not indent the new line."
+    else:
+        require condition (value's text = "get the size ") reporting "Tab did not accept a visible suggestion."
+        request UI source completions in (workspace's tools) automatically true matching ""
+        set query to workspace's tools' query
+        free query's result
+        set first to a JSON object containing [JSON text "label" is "from ", JSON text "sortText" is "0_from"]
+        set second to a JSON object containing [JSON text "label" is "of ", JSON text "sortText" is "0_of"]
+        set query's result to a JSON array containing [first, second]
+        set query's queued to false
+        set query's ready to true
+        update UI source tools in workspace
+        ignore update UI view (the address of view)
+        queue UI input of kind 3 key 264 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
+        queue UI input of kind 3 key 257 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
+        process UI input in (the address of view)
+        require condition (value's text = "get the size of ") reporting "Enter ignored a deliberate arrow-key selection."
+    require condition ((workspace's tools' mode = 0) and (view's closed = false)) reporting "Closing suggestions closed the window."
     increment index
 set node to the control labeled "River" in window
 set UI control node read only true in window

@@ -41,7 +41,7 @@ to get [retain UI source hover while leaving] {a pointer to UI source hover:hove
     if hover's leave deadline = 0.0:
         set hover's leave deadline to view's seconds + 0.18
     if view's seconds < hover's leave deadline:
-        animate UI view view
+        poll UI view view again
         return true
     dismiss UI source hover hover in view
     return false
@@ -94,7 +94,7 @@ to [update UI source hover in] {a pointer to UI source tools:tools}:
     set hover's leave deadline to 0.0
     if hover's phase = 1:
         if view's seconds < hover's deadline:
-            animate UI view view
+            poll UI view view again
             return nothing
         set hover's query to request UI source feature "textDocument/hover" at byte (hover's position) in (hover's document)
         set hover's generation to hover's query's generation

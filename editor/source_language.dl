@@ -54,13 +54,15 @@ to get [the UI language source change in] {a pointer to UI language client:clien
     set document to client's document
     set source to document's prefix + document's source
     set change to the UI language content change from (client's snapshot) to source
+    # A locked line can get fresh tokens without a diagnostic notification.
+    # Only unchanged text (including undo before the debounce) can reuse ranges.
+    if source != client's snapshot:
+        remove JSON member (document's uri) from (document's project's reports)
     set client's snapshot to source
     set client's revision to document's revision
     set client's project revision to document's project's revision
     increment client's version
     if document = document's project's entry:
-        # Uncommitted edits publish no new diagnostics. Existing reports remain
-        # valid until the server publishes the next committed project snapshot.
         renew UI source reports for (document's project)
     set parameters to the LSP document change parameters for (client's uri) at (client's version) containing change
     return UI language message "textDocument/didChange" with parameters requesting false at step 5 in client

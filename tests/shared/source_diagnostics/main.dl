@@ -45,6 +45,9 @@ free response
 require condition ((main's diagnostic revision = main's revision) and (main's diagnostic project revision = main's project's revision)) reporting "An empty main-file report was lost while viewing an import."
 
 # Stale project replies and server clearing on close preserve retained reports.
+set problem to a JSON array containing [a JSON object containing [JSON text "message" is "Problem at the end of the line"]]
+retain UI source diagnostics problem at (main's uri) in (main's project)
+free problem
 edit UI source document main to (the string form of "import helper.dl\nchanged") at 1.0 seconds
 set response to source diagnostic reply for (helper's uri) containing (a new JSON-RPC array)
 receive UI language diagnostics response in client
@@ -66,6 +69,15 @@ free work's payload
 finish UI source reports for (main's project)
 require condition ((helper's diagnostics' length = 1) and (pending's diagnostics' length = 1)) reporting "Undo to the analyzed text discarded diagnostics without a replacement report."
 require condition (helper's diagnostic project revision = main's project's revision) reporting "Undo did not advance the retained report's project snapshot."
+require condition (main's diagnostics' length = 1) reporting "Undo discarded a report for the same text."
+
+# Backspace on a locked line gets tokens before a new diagnostic report.
+edit UI source document main to (the string form of "import") at 3.0 seconds
+set work to the UI language source change in client
+free work's payload
+finish UI source reports for (main's project)
+require condition (main's diagnostics' length = 0) reporting "A shortened draft inherited ranges from the longer source."
+require condition (helper's diagnostics' length = 1) reporting "A draft edit discarded diagnostics in an unchanged import."
 
 # A full clean analysis commits empty reports even for imports the server never
 # named in its new notification batch. Old cached problems must disappear.

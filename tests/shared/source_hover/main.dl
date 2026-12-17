@@ -95,6 +95,11 @@ loop while index < the length of labels:
     require condition (hover's phase = 0) reporting "A dismissed hover retained work after its pointer left the source."
     set view's cursor to point
     dismiss UI source hover hover in (the address of view)
+    queue UI input of kind 3 key 262 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
+    process UI input in (the address of view)
+    update UI source tools in workspace
+    require condition (hover's phase = 0) reporting "Keyboard navigation restarted inspection under a stationary mouse."
+    set view's cursor to a UI point at (point's x + 1.0) and (point's y)
     set view's seconds to 1.0
     update UI source tools in workspace
     set view's seconds to 1.4

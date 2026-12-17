@@ -55,6 +55,10 @@ to [update UI source hover in] {a pointer to UI source tools:tools}:
         dismiss UI source hover hover in view
         return nothing
     set cursor to the UI cursor in view
+    if hover's waiting for motion:
+        if (cursor's x = hover's stationary's x) and (cursor's y = hover's stationary's y):
+            return nothing
+        set hover's waiting for motion to false
     set current to UI source hover hover is current
     if (current = false) and (hover's phase != 0):
         dismiss UI source hover hover in view
@@ -143,6 +147,9 @@ to get [read UI source hover in] {a pointer to UI source tools:tools}:
                     if ((editor's document's available) and (the UI element (editor's node) is enabled in (view's instance))) and (UI source element (editor's node) is active within (view's instance's description) in (view's instance)):
                         restore UI source location (editor's current) in editor in view
                 set editor to editor's next
-    if (consumed = false) and (tools's view's key press >= 0):
+    set typing to (tools's view's input kind = 4) or (tools's view's input kind = 13)
+    if (consumed = false) and (typing or (tools's view's key press >= 0)):
         dismiss UI source hover hover in (tools's view)
+        set hover's waiting for motion to true
+        set hover's stationary to the UI cursor in (tools's view)
     return consumed

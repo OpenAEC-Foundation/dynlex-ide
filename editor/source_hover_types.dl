@@ -14,6 +14,8 @@ class:
         deadline as a floating-point number
         leave deadline as a floating-point number
         anchor as UI bounds
+        waiting for motion as a boolean
+        stationary as UI point
         popover as UI text popover
 
 to [dismiss UI source hover] {a pointer to UI source hover:hover} [in] {a pointer to UI view:view}:

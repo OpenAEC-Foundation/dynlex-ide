@@ -64,7 +64,11 @@ match marks occupy their own named layers, independently of execution and other
 application annotations.
 
 Enable `editor/source_tools.dl` once per workspace for completion and definition
-navigation. After two word characters, the editor offers up to five matches.
+navigation. After two word characters and a 120 ms pause, the editor offers
+up to five matches. An automatic edit must save at least one keystroke after
+paying for Tab. For example, `pri` offers `print`, but `prin` does not. The
+estimate counts Unicode characters in the insertion and ignores surrounding
+whitespace. Explicit completion keeps the full server list.
 Tab or a click accepts a visible suggestion. Enter starts a new line unless
 you chose a row with the arrow keys or opened the full list with Ctrl+Space
 or Cmd+Space. Escape dismisses the list so Tab can indent. After an edit

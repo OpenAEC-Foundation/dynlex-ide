@@ -21,8 +21,14 @@ free sorted
 set sorted to UI source completion items from response automatically true matching ""
 require condition ((sorted's length = 1) and ((the JSON text named "label" in (the JSON value at index 0 in sorted)) = "print ")) reporting "Continuation suggested operators or arbitrary arguments."
 free sorted
-set sorted to UI source completion items from response automatically true matching "print"
-require condition (sorted's length = 0) reporting "A finished word offered a redundant edit."
+for each prefix in ["pri", "prin", "print"]:
+    set typed to the string form of prefix
+    set sorted to UI source completion items from response automatically true matching typed
+    set expected to 2 if (typed = "pri"), else 0
+    require condition (sorted's length = expected) reporting "Tab must save at least one key as the prefix grows."
+    free sorted
+set sorted to UI source completion items from response automatically false matching "prin"
+require condition (sorted's length = 4) reporting "Manual completion hid short edits."
 free sorted
 for each label in ["prune", "produce", "program", "proceed", "practice"]:
     add (a JSON object containing [JSON text "label" is label, JSON text "sortText" is ("0_" + (the string form of label))]) to the JSON array response
@@ -31,6 +37,21 @@ require condition ((sorted's length = 5) and ((the JSON text named "label" in (t
 free sorted
 set sorted to UI source completion items from response automatically true matching ""
 require condition (sorted's length = 0) reporting "A broad expression grammar should wait for a prefix after acceptance."
+free sorted
+free response
+
+set accented to a JSON object containing [JSON text "label" is "café"]
+set longer to a JSON object containing [JSON text "label" is "cafés"]
+set short to a JSON object containing [JSON text "label" is "cafeteria", JSON text "insertText" is "café "]
+set edit to a JSON object containing [JSON text "newText" is "café "]
+set annotated to a JSON object containing [JSON text "label" is "café (name)", JSON child "textEdit" is edit]
+set single to a JSON object containing [JSON text "label" is "a ", JSON text "sortText" is "0_a"]
+set response to a JSON array containing [accented, longer, short, annotated, single]
+set sorted to UI source completion items from response automatically true matching "caf"
+require condition ((sorted's length = 1) and ((the JSON text named "label" in (the JSON value at index 0 in sorted)) = "cafés")) reporting "Count remaining characters in the edit, not label bytes or trailing whitespace."
+free sorted
+set sorted to UI source completion items from response automatically true matching ""
+require condition (sorted's length = 0) reporting "A one-letter follow-up costs as much as Tab."
 free sorted
 free response
 

@@ -20,14 +20,28 @@ to get [the UI completion sort key of] {a pointer to JSON value:item} [automatic
         return key
     return the JSON text named "label" in item
 
-to get [UI completion] {a pointer to JSON value:item} [extends] {string:prefix}:
-    set label to (the JSON text named "label" in item) trimmed
-    if prefix != "":
-        return (label's length > prefix's length) and (label starts with prefix)
-    # Following an accepted edit, only offer direct next words.
-    if (label = "") or (((the UI completion sort key of item automatically true) starts with "0_") = false):
+to get [the UI completion insertion for] {a pointer to JSON value:item}:
+    if item has JSON member named "textEdit":
+        return the JSON text named "newText" in (the JSON member named "textEdit" in item)
+    if item has JSON member named "insertText":
+        return the JSON text named "insertText" in item
+    return the JSON text named "label" in item
+
+to get [UI completion] {a pointer to JSON value:item} [saves typing after] {string:prefix}:
+    # Tab costs one key. Ignore padding and skip one whole Unicode character.
+    # No need to count the rest of the suggestion.
+    set text to (the UI completion insertion for item) trimmed
+    if (text's length <= prefix's length) or ((text starts with prefix) = false):
         return false
-    set code to (the UTF8 character at 0 in label)'s code
+    set first to the UTF8 character at (prefix's length) in text
+    if first's next = text's length:
+        return false
+    if prefix != "":
+        return true
+    # Following an accepted edit, only offer direct next words.
+    if ((the UI completion sort key of item automatically true) starts with "0_") = false:
+        return false
+    set code to first's code
     return (65 <= code <= 90) or (97 <= code <= 122)
 
 to get [UI source completion items from] {a pointer to JSON value:result} [automatically] {boolean:automatic} [matching] {string:prefix}:
@@ -42,7 +56,7 @@ to get [UI source completion items from] {a pointer to JSON value:result} [autom
     set index to 0
     loop while index < array's length:
         set item to the JSON value at index index in array
-        if (automatic = false) or (UI completion item extends prefix):
+        if (automatic = false) or (UI completion item saves typing after prefix):
             # A large set of next words describes an open expression, not a
             # short choice between continuations of the accepted pattern.
             if (automatic and (prefix = "")) and (items's length = 3):
@@ -90,9 +104,7 @@ to get [the UI source completion change for] {a pointer to JSON value:item} [at 
         else:
             add (a JSON object containing [JSON child "range" is (a copy of JSON-RPC node (the JSON member named "replace" in edit)), JSON text "newText" is (the JSON text named "newText" in edit)]) to the JSON array edits
     else:
-        set text to the JSON text named "label" in item
-        if item has JSON member named "insertText":
-            set text to the JSON text named "insertText" in item
+        set text to the UI completion insertion for item
         set start to the UI analysis position for source byte (the UI source word before byte caret in (document's source)) in document
         set end to the UI analysis position for source byte caret in document
         add (a JSON object containing [JSON child "range" is (a JSON object containing [JSON child "start" is start, JSON child "end" is end]), JSON text "newText" is text]) to the JSON array edits

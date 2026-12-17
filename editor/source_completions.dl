@@ -43,6 +43,11 @@ to get [UI source completion items from] {a pointer to JSON value:result} [autom
     loop while index < array's length:
         set item to the JSON value at index index in array
         if (automatic = false) or (UI completion item extends prefix):
+            # A large set of next words describes an open expression, not a
+            # short choice between continuations of the accepted pattern.
+            if (automatic and (prefix = "")) and (items's length = 3):
+                free items
+                return a new JSON-RPC array
             set key to the UI completion sort key of item automatically automatic
             set cursor to items's length
             loop while (cursor > 0) and (UI source text key precedes (the UI completion sort key of (the JSON value at index (cursor - 1) in items) automatically automatic)):

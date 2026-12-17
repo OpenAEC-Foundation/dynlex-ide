@@ -29,6 +29,9 @@ for each label in ["prune", "produce", "program", "proceed", "practice"]:
 set sorted to UI source completion items from response automatically true matching "pr"
 require condition ((sorted's length = 5) and ((the JSON text named "label" in (the JSON value at index 0 in sorted)) = "practice")) reporting "The automatic list should retain only the best five matches."
 free sorted
+set sorted to UI source completion items from response automatically true matching ""
+require condition (sorted's length = 0) reporting "A broad expression grammar should wait for a prefix after acceptance."
+free sorted
 free response
 
 set item to a JSON object containing [JSON text "label" is "print", JSON text "insertText" is "print "]

@@ -5,7 +5,18 @@ import lib/filesystem.dl
 set args to the command line arguments
 set history to a new UI typing history
 set document to a UI source document named "main.dl" at "file:///main.dl" prefixed by "" containing "" using UI CPU analysis
-set seen, offered, hits, saved, starts and correct to 0
+set seen, offered, hits and saved to 0
+set defaults to a new JSON value of kind the JSON object kind
+set totals to a new JSON value of kind the JSON object kind
+set alphabet to the string form of "abcdefghijklmnopqrstuvwxyz"
+loop position from 0 to 26:
+    set initial to the substring of alphabet from position spanning 1 byte
+    set document's source to initial
+    set prediction to the UI prediction after initial at 1 in document using (the address of history)
+    if prediction != "":
+        set JSON member (JSON text initial is prediction) in defaults
+set baselineCount to 0
+set baselineHits to 0
 loop index from 0 to (args' length):
     set path to the argument at index in args
     read the file at path and set file to it
@@ -17,15 +28,19 @@ loop index from 0 to (args' length):
         if word != "":
             increment seen
             set initial to the substring of word from 0 spanning 1 byte
+            if defaults has JSON member named initial:
+                increment baselineCount
+                if (the JSON text named initial in defaults) = word:
+                    increment baselineHits
             set document's source to previous + initial
             set prediction to the UI prediction after initial at (document's source's length) in document using (the address of history)
             if prediction != "":
                 increment offered
-                if initial = "s": increment starts
+                count UI word initial with weight 1 among totals
                 if prediction = word:
                     increment hits
                     add (word's length - 2) to saved
-                    if initial = "s": increment correct
+                    count UI word (initial + "+") with weight 1 among totals
             remember UI statement before (word's length) in word using (the address of history)
         set previous to previous + (line + "\n")
         if previous's length > 4096:
@@ -33,4 +48,12 @@ loop index from 0 to (args' length):
     free lines
 free UI source project (document's project)
 print line (formatted "Files {args' length}, word starts {seen}, predictions {offered}, correct {hits}, wrong {offered - hits}, potential net keys saved on hits {saved}")
-print line (formatted "First s predictions {starts}, correct {correct}")
+print line (formatted "Corpus alone: predictions {baselineCount}, correct {baselineHits}, wrong {baselineCount - baselineHits}")
+loop position from 0 to 26:
+    set initial to the substring of alphabet from position spanning 1 byte
+    set starts to the UI word count for initial among totals
+    if starts > 0:
+        set correct to the UI word count for (initial + "+") among totals
+        print line (formatted "First {initial} predictions {starts}, correct {correct}")
+free defaults
+free totals

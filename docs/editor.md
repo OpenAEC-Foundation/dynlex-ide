@@ -64,8 +64,16 @@ match marks occupy their own named layers, independently of execution and other
 application annotations.
 
 Enable `editor/source_tools.dl` once per workspace for completion and definition
-navigation. After two word characters and a 120 ms pause, the editor offers
-up to five matches. An automatic edit must save at least one keystroke after
+navigation. At the start of a statement, the editor can show a likely word
+inline after one letter. For example, type `s` on an empty line and look
+for a muted `et`. Tab accepts the server edit, including any trailing space.
+Escape dismisses the hint, Enter starts a new line and typing continues
+normally. The editor only shows a prediction at the end of a line when the
+language server offers that word in the current context.
+
+Otherwise, after two word characters and a 120 ms pause, the editor offers
+up to five matches. Extending an ASCII prefix can reuse a complete list of
+up to 64 simple replacements. An automatic edit must save at least one keystroke after
 paying for Tab. For example, `pri` offers `print`, but `prin` does not. The
 estimate counts Unicode characters in the insertion and ignores surrounding
 whitespace. Explicit completion keeps the full server list.
@@ -73,6 +81,33 @@ Tab or a click accepts a visible suggestion. Enter starts a new line unless
 you chose a row with the arrow keys or opened the full list with Ctrl+Space
 or Cmd+Space. Escape dismisses the list so Tab can indent. After an edit
 such as completing `print`, the editor offers direct next words such as `line`.
+
+The predictor counts lowercase first words by initial. The corpus contributes
+five votes split by usage, with only the most frequent word stored per initial.
+Each local occurrence adds one vote. The editor samples up to 4 KiB before the
+word and another 4 KiB across the project, examining at most 16 file entries.
+Recently typed or accepted first words followed by a space each add two votes.
+Studio keeps up to 512 bytes of these words in browser storage under
+`dynlex-studio-statement-words`. A prediction needs four votes and at least
+80% of the total weight for its initial.
+
+To reproduce the priors, use a sibling DynLex checkout at `a16bb16d`.
+Run these commands from the IDE repository with the DynLex CLI on PATH.
+
+```bash
+mkdir -p build
+ide="$PWD"
+dynlex scripts/train_completions.dl -o build/train
+(cd ../dynlex && git ls-files -z 'lib/*.dl' 'scripts/*.dl' | xargs -0 "$ide/build/train") > build/priors.dl
+cmp build/priors.dl editor/source_priors.dl
+dynlex scripts/evaluate_completions.dl -o build/evaluate
+(cd ../dynlex && git ls-files -z 'tests/*.dl' | xargs -0 "$ide/build/evaluate")
+```
+
+The evaluation predicts each first word from its initial and earlier lines,
+carrying recent words across test files in Git order. It also scores the
+corpus alone. These counts precede the language server check. Potential keys
+saved count correct predictions after paying for Tab, without timing the UI.
 
 Right-click opens Go to Definition for the clicked token. Shift+F10 opens the context menu at the caret. Ctrl-click or Cmd-click looks up the symbol under the pointer. F12 uses the caret. Alt+Left returns through the location history. Visits retain each
 file's independent undo/redo, annotations, Unicode selection and scroll position.

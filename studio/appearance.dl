@@ -86,6 +86,7 @@ appearance IDE card appearance:
     gap is 10
 
 appearance IDE code appearance:
+    show line numbers
     background is palette color "Editor background"
     text is palette color "Editor text"
     border is palette color "Studio border"

@@ -1,5 +1,10 @@
 # Code editor
 
+Studio shows line numbers in its program and shader editors. The current line
+number follows the caret. Wrapped rows share one number, and blank lines keep
+their place. Click a number to select that line, including its line break.
+The numbers stay out of copied text.
+
 Import `editor/source_workspace.dl` to add language analysis to source controls.
 A workspace discovers every `editor` in an instance and owns its document models.
 It follows page and tab selection, prioritizes focused/visible sources, debounces

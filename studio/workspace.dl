@@ -11,6 +11,8 @@ document DynLex IDE using no UI appearance:
                         command link "Rename file command" titled "Rename file" with icon "rename" to "action:prompt-rename-studio-file" using IDE command appearance
                         command link "Delete file command" titled "Delete file" with icon "delete" to "action:prompt-delete-studio-file" using IDE command appearance
                         command link "Save source" titled "Save source" with icon "save" to "action:save-source" using IDE command appearance
+                        command link "Share project" titled "Share project…" with icon "save" to "action:share-project" using IDE command appearance
+                        command link "Browse snippets" titled "Browse snippets" with icon "folder" to "/snippets/index.html" using IDE command appearance
                         command link "Add library command" titled "Add library" with icon "new-file" to "action:add-library" using IDE command appearance
                     command menu "Run menu" titled "Run" using IDE menu appearance:
                         command link "Run program" titled "Run program" with icon "play" to "action:run-ide" using IDE command appearance

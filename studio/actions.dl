@@ -67,7 +67,7 @@ to notice website editor mode {a pointer to UI instance:instance}:
     set state to the website state in instance
     set selected to the value of "IDE modes" in instance
     select website editor mode selected in state
-    if selected = 1:
+    if (selected = 1) and ((Studio mode 1 is shared in state) = false):
         if state's shader editor's preview's resource = (0 as a pointer):
             run website program 2 in state
         else:

@@ -117,6 +117,8 @@ to paint the website shader preview {a pointer to UI canvas frame:painting}:
         # Keep enlarged previews within a 1080p pixel budget on dense displays.
         set span to the maximum of (box's width) and (box's height)
         set limit to the minimum of (4096.0 / span) and (the square root of (2073600.0 / (box's width * box's height)))
+        if Studio mode 1 is shared in state:
+            set limit to the minimum of limit and (512.0 / span)
         set scale to the minimum of (view's pixel scale) and limit
         set width to the maximum of 1 and ((box's width * scale) as an integer)
         set height to the maximum of 1 and ((box's height * scale) as an integer)

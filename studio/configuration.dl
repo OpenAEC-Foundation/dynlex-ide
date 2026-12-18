@@ -1,3 +1,4 @@
+import lib/text.dl
 # Application entry points configure project metadata; the UI model owns it.
 import ../../../state.dl
 
@@ -39,3 +40,10 @@ to get the website source text in {a pointer to website state:state}:
 to [load website source] {C string:label} [from] {string:source} [in] {a pointer to website state:state}:
     set editor to the UI source editor labeled label in (state's language)
     load UI main source of editor in (state's view) from source at (state's view's seconds) seconds
+
+to get [Studio mode] {integer:mode} [is shared in] {a pointer to website state:state}:
+    set browser to the address of (state's studio files)
+    if browser's opened = false:
+        return false
+    set key to the item at mode in (browser's storage keys)
+    return key contains "/snippet/"

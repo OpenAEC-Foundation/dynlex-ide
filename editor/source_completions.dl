@@ -71,6 +71,9 @@ to get [UI source completion items from] {a pointer to JSON value:result} [autom
     loop while index < array's length:
         set item to the JSON value at index index in array
         set offer to (automatic = false) or (UI completion item saves typing after prefix)
+        if ((field = false) and automatic) and (prefix's length = 1):
+            # Only a complete, repeated statement may interrupt a first argument letter.
+            set offer to offer and ((item has JSON member named "kind") and ((the JSON number named "kind" in item) = 1))
         if (field and automatic) and (prefix = ""):
             # At an empty stop the entire expression grammar is legal.
             # Offer variables immediately and expand the search after input.

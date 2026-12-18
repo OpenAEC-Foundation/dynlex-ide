@@ -74,7 +74,8 @@ language server offers that word in the current context.
 Otherwise, after two word characters and a 120 ms pause, the editor offers
 up to five matches. Extending an ASCII prefix can reuse a complete list of
 up to 64 simple replacements. An automatic edit must save at least one keystroke after
-paying for Tab. For example, `pri` offers `print`, but `prin` does not. The
+paying for Tab. For example, `prin` still offers `print line` even though
+completing just `print` would save no keys. The
 estimate counts Unicode characters in the insertion and ignores surrounding
 whitespace. Explicit completion keeps the full server list.
 Tab or a click accepts a visible suggestion. Enter starts a new line unless
@@ -86,7 +87,8 @@ At the end of a line, type `loo` and choose `loop {} times`. Studio inserts
 the section opener and places the caret in the empty count field. Type a
 number or pick an in-scope variable using Tab or the mouse. Empty fields
 offer variables. Start typing an expression or press Ctrl+Space to see
-other alternatives. Tab moves to
+other alternatives. Accepting a template inside an argument visits the
+inner fields before returning to the remaining outer fields. Tab moves to
 the next field when the menu is closed, and the final Tab leaves the caret
 after the template. Shift+Tab selects the preceding field. Escape closes
 an open list and another Escape ends field navigation. The braces are
@@ -97,6 +99,14 @@ user-defined patterns. Studio requests LSP snippet edits and handles the
 ordered empty tab stops emitted by DynLex. Manual completion remains
 available inside fields. A template's savings exclude the tab stop markup
 and account for moving through the fields.
+
+The server ranks phrases by nearby usage and can offer an entire repeated
+statement after two uses, including its values, alongside the empty template.
+For example, after two `loop x times:` headers, type `loo` to reuse the
+header or `loop x` to complete the remaining words. Only visible names and
+integer arguments qualify for reuse. The server samples at most 16 KiB
+within 128 lines on either side of the cursor and ignores the active draft
+and comments. Usage stays in the open document.
 
 The predictor counts lowercase first words by initial. The corpus contributes
 five votes split by usage, with only the most frequent word stored per initial.

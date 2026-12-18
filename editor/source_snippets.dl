@@ -71,6 +71,26 @@ to [track UI snippet] {a pointer to UI snippet:snippet} [from] {string:before} [
     if ((field's start <= view's selection's caret <= field's end) and (field's start <= view's selection's anchor <= field's end)) = false:
         clear UI snippet snippet
 
+# The parent has already tracked the text change. Replace its active field
+# with the child's editable stops, keeping the parent's single final stop.
+to [install UI snippet] {UI snippet:child} [within] {a pointer to UI snippet:parent}:
+    if parent's count = 0:
+        set the value at parent to child
+        return nothing
+    set extra to child's count - 2
+    set count to parent's count + extra
+    set fields to storage for count slots initialized with (a new UI snippet field)
+    loop index from 0 to (parent's current):
+        store (the item at index in (parent's fields)) into fields at index
+    loop index from 0 to (child's count - 1):
+        store (the item at index in (child's fields)) into fields at (parent's current + index)
+    loop index from (parent's current + 1) to (parent's count):
+        store (the item at index in (parent's fields)) into fields at (index + extra)
+    deallocate child's fields
+    deallocate parent's fields
+    set parent's fields to fields
+    set parent's count to count
+
 to [move UI snippet] {a pointer to UI snippet:snippet} [backwards] {boolean:backwards} [in] {a pointer to UI view:view}:
     if backwards:
         if snippet's current > 0: decrement snippet's current

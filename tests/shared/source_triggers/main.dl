@@ -166,9 +166,26 @@ update UI source tools in workspace
 queue UI input of kind 3 key 258 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
 process UI input in (the address of view)
 require condition ((value's text = "ferry 3 across ") and (view's selection's caret = 15)) reporting "Replacing a field did not shrink the next stop."
+request UI source completions in tools automatically false matching ""
+set query to tools's query
+set edit to a JSON object containing [JSON child "range" is (an LSP range from line 0 and character 15 to line 0 and character 15), JSON text "newText" is "distance $1 to $2 km$0"]
+set item to a JSON object containing [JSON text "label" is "distance {} to {} km", JSON number "insertTextFormat" is 2.0, JSON child "textEdit" is edit]
+free query's result
+set query's result to a JSON array containing [item]
+set query's queued to false
+set query's ready to true
+update UI source tools in workspace
+ignore update UI view (the address of view)
 queue UI input of kind 3 key 258 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
 process UI input in (the address of view)
-require condition ((tools's snippet's count = 0) and (view's selection's caret = 15)) reporting "The final stop did not restore ordinary Tab handling."
+require condition ((value's text = "ferry 3 across distance  to  km") and (view's selection's caret = 24)) reporting "A nested snippet must visit its own fields."
+require condition ((tools's snippet's count = 4) and (tools's snippet's current = 1)) reporting "Nesting lost the preceding field or duplicated the final stop."
+queue UI input of kind 3 key 258 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
+process UI input in (the address of view)
+require condition (view's selection's caret = 28) reporting "The second nested field was skipped."
+queue UI input of kind 3 key 258 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
+process UI input in (the address of view)
+require condition ((tools's snippet's count = 0) and (view's selection's caret = value's text's length)) reporting "The final stop did not restore ordinary Tab handling."
 queue UI input of kind 4 key 0 at 0.0 0.0 with modifiers 0 containing "x" in (the address of view)
 queue UI input of kind 7 key 0 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
 ignore update UI view (the address of view)

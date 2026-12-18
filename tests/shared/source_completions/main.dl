@@ -46,6 +46,21 @@ require condition (sorted's length = 0) reporting "A broad expression grammar sh
 free sorted
 free response
 
+set phrase to a JSON object containing [JSON text "label" is "print line", JSON text "insertText" is "print line "]
+set word to a JSON object containing [JSON text "label" is "print "]
+set response to a JSON array containing [word, phrase]
+set sorted to UI source completion items from response automatically true matching "prin"
+require condition ((sorted's length = 1) and ((the JSON text named "label" in (the JSON value at index 0 in sorted)) = "print line")) reporting "Filter the one-letter edit but keep the multiword edit."
+free sorted
+free response
+set concrete to a JSON object containing [JSON text "label" is "x times", JSON number "kind" is 1.0, JSON text "insertText" is "x times:"]
+set other to a JSON object containing [JSON text "label" is "xyz", JSON number "kind" is 6.0]
+set response to a JSON array containing [other, concrete]
+set sorted to UI source completion items from response automatically true matching "x"
+require condition ((sorted's length = 1) and ((the JSON text named "label" in (the JSON value at index 0 in sorted)) = "x times")) reporting "Only repeated calls should appear after one argument letter."
+free sorted
+free response
+
 set accented to a JSON object containing [JSON text "label" is "café"]
 set longer to a JSON object containing [JSON text "label" is "cafés"]
 set short to a JSON object containing [JSON text "label" is "cafeteria", JSON text "insertText" is "café "]

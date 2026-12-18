@@ -58,8 +58,8 @@ to [accept the UI source completion in] {a pointer to UI source tools:tools}:
         commit UI text (change's text) selecting (change's caret) through (change's caret) in (tools's view)
         edit UI source document (tools's document) to (change's text) at (tools's view's seconds) seconds
         if snippet's count > 0:
-            clear UI snippet (the address of (tools's snippet))
-            set tools's snippet to snippet
+            track UI snippet (the address of (tools's snippet)) from (tools's source) to (change's text) in (tools's view)
+            install UI snippet snippet within (the address of (tools's snippet))
             set tools's source to change's text
     if change's succeeded = false:
         clear UI snippet (the address of snippet)
@@ -83,10 +83,13 @@ to [advance UI typing suggestions in] {a pointer to UI source tools:tools}:
             set tools's edited to false
             return nothing
         set tools's completion prefix to prefix
-        set tools's prediction to the UI prediction after prefix at caret in (tools's document) using (the address of (tools's history))
-        if (tools's snippet's count = 0) and ((prefix's length = 1) and (tools's prediction = "")):
-            set tools's edited to false
-            return nothing
+        set tools's prediction to ""
+        if (tools's snippet's count = 0) and (prefix's length = 1):
+            if UI statement starts at (caret - 1) in (tools's source):
+                set tools's prediction to the UI prediction after prefix at caret in (tools's document) using (the address of (tools's history))
+                if tools's prediction = "":
+                    set tools's edited to false
+                    return nothing
         if can refine UI completions in tools for prefix:
             request UI source completions in tools automatically true matching prefix
             refine UI completions in tools
@@ -118,7 +121,6 @@ to [collect UI typing suggestions in] {a pointer to UI source tools:tools}:
                     add (a copy of JSON-RPC node item) to the JSON array (tools's items)
                     set tools's ghost to the substring of (tools's prediction) from (prefix's length) spanning (tools's prediction's length - prefix's length) bytes
                     return nothing
-    if (prefix's length != 1) or (tools's snippet's count > 0):
-        free tools's items
-        set tools's items to UI source completion items from result automatically (tools's automatic) matching prefix in field (tools's snippet's count > 0)
+    free tools's items
+    set tools's items to UI source completion items from result automatically (tools's automatic) matching prefix in field (tools's snippet's count > 0)
 

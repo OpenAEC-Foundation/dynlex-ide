@@ -1,4 +1,5 @@
 import source_changes.dl
+import source_words.dl
 
 to get [UI source code point] {integer:code} [belongs to a word]:
     return (((65 <= code <= 90) or (97 <= code <= 122)) or ((48 <= code <= 57) or (code = 95))) or (code >= 128)
@@ -9,9 +10,7 @@ to get [the automatic UI source prefix at byte] {integer:caret} [in] {string:sou
     if caret < source's length:
         if UI source code point ((the UTF8 character at caret in source)'s code) belongs to a word:
             return the string form of ""
-    set index to caret
-    loop while (index > 0) and (((the character at (index - 1) in source) as an integer) != 10):
-        decrement index
+    set index to the UI line start before caret in source
     set start to index
     set count to 0
     set quoted to false
@@ -36,9 +35,11 @@ to get [the automatic UI source prefix at byte] {integer:caret} [in] {string:sou
             set quoted to code = 34
             set count to 0
         set index to character's next
-    if quoted or (count < 2):
+    if quoted or (count = 0):
         return the string form of ""
     set initial to (the UTF8 character at start in source)'s code
+    if (count = 1) and ((initial < 97) or (initial > 122)):
+        return the string form of ""
     if 48 <= initial <= 57:
         return the string form of ""
     return the substring of source from start spanning (caret - start) bytes

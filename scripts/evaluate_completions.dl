@@ -1,0 +1,36 @@
+# Replay first words in file order. The current line is invisible to prediction.
+import ../editor/source_predictions.dl
+import lib/filesystem.dl
+
+set args to the command line arguments
+set history to a new UI typing history
+set document to a UI source document named "main.dl" at "file:///main.dl" prefixed by "" containing "" using UI CPU analysis
+set seen, offered, hits, saved, starts and correct to 0
+loop index from 0 to (args' length):
+    set path to the argument at index in args
+    read the file at path and set file to it
+    require condition (file succeeded) reporting "Cannot read an evaluation source"
+    set lines to (file's contents) split at "\n"
+    set previous to the string form of ""
+    for each line in lines:
+        set word to the UI leading word at byte 0 in line
+        if word != "":
+            increment seen
+            set initial to the substring of word from 0 spanning 1 byte
+            set document's source to previous + initial
+            set prediction to the UI prediction after initial at (document's source's length) in document using (the address of history)
+            if prediction != "":
+                increment offered
+                if initial = "s": increment starts
+                if prediction = word:
+                    increment hits
+                    add (word's length - 2) to saved
+                    if initial = "s": increment correct
+            remember UI statement before (word's length) in word using (the address of history)
+        set previous to previous + (line + "\n")
+        if previous's length > 4096:
+            set previous to the substring of previous from (previous's length - 4096) spanning 4096 bytes
+    free lines
+free UI source project (document's project)
+print line (formatted "Files {args' length}, word starts {seen}, predictions {offered}, correct {hits}, wrong {offered - hits}, potential net keys saved on hits {saved}")
+print line (formatted "First s predictions {starts}, correct {correct}")

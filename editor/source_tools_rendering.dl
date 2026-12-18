@@ -62,6 +62,21 @@ to [paint UI source tools] {a pointer:context} [on] {UI frame:frame}:
             return nothing
     set tools's overlay's layout to the address of (popup's surface)
     set anchor to the UI source tool anchor in tools
+    if tools's ghost != "":
+        set width to the width of (tools's ghost) using typeface
+        if ((anchor's x + width) <= (viewport's x + viewport's width)) and (anchor's x >= viewport's x):
+            set style to layout's appearance
+            set ink to UI ink between (style's background) and (style's foreground) at 0.58
+            set clip to a UI clip restricted to viewport in view on frame
+            set selectable to view's selectable
+            set view's selectable to false
+            draw UI text (tools's ghost) at (anchor's x) (anchor's y + typeface's size) with typeface in ink on frame
+            set view's selectable to selectable
+            restore UI clip clip in view on frame
+            set popup's rows to 1
+            return nothing
+        set tools's ghost to ""
+        show UI choice popover popup reporting "" with hint "Tab insert · Esc close" in view
     if tools's mode = 6:
         set anchor to tools's context anchor
     paint UI choice popover popup anchored at anchor within viewport using typeface styled (layout's appearance) on frame

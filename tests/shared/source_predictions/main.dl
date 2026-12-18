@@ -1,0 +1,22 @@
+import ../../../editor/source_predictions.dl
+
+set document to a UI source document named "main.dl" at "file:///main.dl" prefixed by "" containing "    s" using UI CPU analysis
+set usage to a new UI typing history
+require condition ((the UI prediction after "s" at 5 in document using (the address of usage)) = "set") reporting "A first s should predict set even when indented."
+edit UI source document document to (the string form of "print s") at 0.1 seconds
+require condition ((the UI prediction after "s" at 7 in document using (the address of usage)) = "") reporting "An expression inherited statement frequencies."
+edit UI source document document to (the string form of "s") at 0.2 seconds
+loop index from 0 to 14:
+    remember UI statement before 6 in "switch value" using (the address of usage)
+require condition ((the UI prediction after "s" at 1 in document using (the address of usage)) = "switch") reporting "Personal typing did not outweigh the corpus."
+set original to usage's words
+remember UI statement before 9 in "print one" using (the address of usage)
+require condition (usage's words = original) reporting "Arguments leaked into statement history."
+set local to a new UI typing history
+set source to the string form of ""
+loop index from 0 to 24:
+    set source to source + "store x into y\n"
+set JSON member (JSON text "helper.dl" is source) in (document's project's files)
+require condition ((the UI prediction after "s" at 1 in document using (the address of local)) = "store") reporting "Project patterns did not outweigh the corpus."
+free UI source project (document's project)
+print line "First-word predictions combine corpus, project and personal usage."

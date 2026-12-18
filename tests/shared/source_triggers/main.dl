@@ -81,6 +81,50 @@ ignore update UI view (the address of view)
 set view's seconds to 4.2
 update UI source tools in workspace
 require condition (workspace's tools' mode = 1) reporting "Committing an IME word did not request suggestions."
+set tools to workspace's tools
+queue UI input of kind 3 key 256 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
+process UI input in (the address of view)
+commit UI text (the string form of "") selecting 0 through 0 in (the address of view)
+queue UI input of kind 4 key 0 at 0.0 0.0 with modifiers 0 containing "s" in (the address of view)
+ignore update UI view (the address of view)
+update UI source tools in workspace
+require condition ((tools's mode = 1) and (tools's prediction = "set")) reporting "A strong first letter waited for the ordinary debounce."
+set query to tools's query
+set edit to a JSON object containing [JSON child "range" is (an LSP range from line 0 and character 0 to line 0 and character 1), JSON text "newText" is "set "]
+set item to a JSON object containing [JSON text "label" is "set ", JSON child "textEdit" is edit]
+set other to a JSON object containing [JSON text "label" is "section "]
+free query's result
+set query's result to a JSON array containing [other, item]
+set query's queued to false
+set query's ready to true
+update UI source tools in workspace
+ignore update UI view (the address of view)
+require condition ((tools's ghost = "et") and (value's text = "s")) reporting "A first-letter prediction must be a preview."
+queue UI input of kind 3 key 258 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
+process UI input in (the address of view)
+require condition ((value's text = "set ") and (tools's history's words = "set\n")) reporting "Tab must commit the predicted edit and learn it once."
+commit UI text (the string form of "") selecting 0 through 0 in (the address of view)
+queue UI input of kind 4 key 0 at 0.0 0.0 with modifiers 0 containing "p" in (the address of view)
+queue UI input of kind 4 key 0 at 0.0 0.0 with modifiers 0 containing "r" in (the address of view)
+ignore update UI view (the address of view)
+set view's seconds to 4.5
+update UI source tools in workspace
+set query to tools's query
+set edit to a JSON object containing [JSON child "range" is (an LSP range from line 0 and character 0 to line 0 and character 2), JSON text "newText" is "print "]
+free query's result
+set query's result to a JSON array containing [a JSON object containing [JSON text "label" is "print ", JSON child "textEdit" is edit]]
+set query's queued to false
+set query's ready to true
+update UI source tools in workspace
+ignore update UI view (the address of view)
+queue UI input of kind 4 key 0 at 0.0 0.0 with modifiers 0 containing "i" in (the address of view)
+ignore update UI view (the address of view)
+update UI source tools in workspace
+ignore update UI view (the address of view)
+require condition ((tools's choices' visible) and (tools's query's queued = false)) reporting "A prefix extension hid a cached menu or requested it again."
+queue UI input of kind 3 key 258 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
+process UI input in (the address of view)
+require condition (value's text = "print ") reporting "Cached Tab used the previous prefix's edit range."
 queue UI input of kind 3 key 256 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
 queue UI input of kind 4 key 0 at 0.0 0.0 with modifiers 0 containing "x" in (the address of view)
 queue UI input of kind 7 key 0 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)

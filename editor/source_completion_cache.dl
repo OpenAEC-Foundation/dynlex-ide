@@ -1,0 +1,70 @@
+import source_tools_types.dl
+import source_completions.dl
+
+# Only complete, bounded lists of simple prefix replacements can be refined.
+# Keep the server's full set, including candidates outside the five shown.
+to [cache UI completions in] {a pointer to UI source tools:tools}:
+    set tools's cached prefix to ""
+    set prefix to tools's completion prefix
+    if (tools's automatic = false) or (prefix = ""):
+        return nothing
+    set result to tools's query's result
+    set items to result
+    if result's kind = the JSON object kind:
+        if result has JSON member named "isIncomplete":
+            if (the JSON member named "isIncomplete" in result)'s boolean:
+                return nothing
+        set items to the JSON member named "items" in result
+    if (items's kind != the JSON array kind) or ((items's length = 0) or (items's length > 64)):
+        return nothing
+    # Only ASCII input has identical byte and UTF-16 offsets.
+    loop index from 0 to (prefix's length):
+        if (((the character at index in prefix) as an integer) bitwise and 128) != 0:
+            return nothing
+    set position to the JSON member named "position" in (tools's query's parameters)
+    set row to the JSON number named "line" in position
+    set column to the JSON number named "character" in position
+    loop index from 0 to (items's length):
+        set item to the JSON value at index index in items
+        if (item lacks JSON member named "textEdit") or (item has JSON member named "additionalTextEdits"):
+            return nothing
+        set edit to the JSON member named "textEdit" in item
+        if edit lacks JSON member named "range":
+            return nothing
+        set range to the JSON member named "range" in edit
+        set first to the JSON member named "start" in range
+        set last to the JSON member named "end" in range
+        if ((the JSON number named "line" in first) != row) or ((the JSON number named "line" in last) != row):
+            return nothing
+        if ((the JSON number named "character" in first) != (column - (prefix's length as a floating-point number))) or ((the JSON number named "character" in last) != column):
+            return nothing
+    free tools's cached items
+    set tools's cached items to a copy of JSON-RPC node items
+    set tools's cached prefix to prefix
+    set tools's cached position to tools's position
+    set tools's cached revision to tools's document's project's revision
+    set tools's cached document to tools's document
+
+to get [can refine UI completions in] {a pointer to UI source tools:tools} [for] {string:prefix}:
+    if (tools's cached prefix = "") or (tools's cached document != tools's document):
+        return false
+    if (tools's cached revision + 1 != tools's document's project's revision) or (tools's cached position + 1 != tools's view's selection's caret):
+        return false
+    if (prefix's length != tools's cached prefix's length + 1) or ((prefix starts with (tools's cached prefix)) = false):
+        return false
+    set edit to (the UI value for (tools's node) in (tools's view's instance))'s undo
+    return ((edit's caret = tools's cached position) and (edit's anchor = edit's caret)) and (edit's after caret = tools's view's selection's caret)
+
+to [refine UI completions in] {a pointer to UI source tools:tools}:
+    set query to tools's query
+    set column to the JSON number named "character" in (the JSON member named "position" in (query's parameters))
+    loop index from 0 to (tools's cached items' length):
+        set item to the JSON value at index index in (tools's cached items)
+        set edit to the JSON member named "textEdit" in item
+        set range to the JSON member named "range" in edit
+        set JSON member (JSON number "character" is column) in (the JSON member named "end" in range)
+    free query's result
+    set query's result to tools's cached items
+    set tools's cached items to a new JSON-RPC array
+    set query's queued to false
+    set query's ready to true

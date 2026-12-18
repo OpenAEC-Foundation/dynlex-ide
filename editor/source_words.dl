@@ -1,0 +1,41 @@
+# Line-leading words only. Ignore quoted strings, comments and punctuation.
+import lib/json_edit.dl
+import lib/text.dl
+
+to get [the UI leading word at byte] {integer:start} [in] {string:source}:
+    set index to start
+    set scanning to true
+    loop while scanning and (index < source's length):
+        set code to (the character at index in source) as an integer
+        if (code != 32) and (code != 9):
+            set scanning to false
+        else:
+            increment index
+    set first to index
+    set scanning to true
+    loop while scanning and (index < source's length):
+        set code to (the character at index in source) as an integer
+        if (code < 97) or (code > 122):
+            if ((code > 32) and (code != 58)) and (code != 44):
+                return the string form of ""
+            set scanning to false
+        else:
+            increment index
+    if (index - first) > 32:
+        return the string form of ""
+    return the substring of source from first spanning (index - first) bytes
+
+to get [the UI line start before] {integer:caret} [in] {string:text}:
+    set start to caret
+    loop while (start > 0) and (((the character at (start - 1) in text) as an integer) != 10):
+        decrement start
+    return start
+
+to get [the UI word count for] {string:word} [among] {a pointer to JSON value:counts}:
+    if counts has JSON member named word:
+        return (the JSON number named word in counts) as an integer
+    return 0
+
+to [count UI word] {string:word} [with weight] {integer:weight} [among] {a pointer to JSON value:counts}:
+    set total to (the UI word count for word among counts) + weight
+    set JSON member (JSON number word is total) in counts

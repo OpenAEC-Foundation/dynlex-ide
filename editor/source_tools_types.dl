@@ -1,5 +1,6 @@
 import ../../dynlex-ui/ui/overlays.dl
 import source_queries.dl
+import source_predictions.dl
 import source_navigation_types.dl
 import source_hover_types.dl
 import ../../dynlex-ui/ui/choice_popovers.dl
@@ -25,8 +26,17 @@ class:
         choices as UI choice popover
         automatic as a boolean
         completion prefix as a string
+        history as UI typing history
+        prediction as a string
+        ghost as a string
+        cached items as a pointer to JSON value
+        cached document as a pointer to UI source document
+        cached revision as an integer
+        cached prefix as a string
+        cached position as an integer
         accepts enter as a boolean
         edited as a boolean
+        evaluated as a boolean
         composed as a boolean
         deadline as a floating-point number
         navigation as UI source navigation
@@ -54,6 +64,7 @@ to [dismiss UI source tools] {a pointer to UI source tools:tools}:
         cancel UI source query (tools's query)
     set tools's query to @intrinsic("construct", a pointer to UI source query)
     set tools's mode to 0
+    set tools's ghost to ""
     clear UI choice popover (the address of (tools's choices)) in (tools's view)
     free tools's items
     set tools's items to a new JSON-RPC array
@@ -86,6 +97,7 @@ to [free UI source tools] {a pointer to UI source tools:tools}:
         detach UI overlay (tools's overlay) in (tools's view)
     cancel UI source navigation (the address of (tools's navigation))
     release UI choices in (the address of (tools's choices))
+    free tools's cached items
     free tools's items
     destroy the value at tools
     deallocate tools

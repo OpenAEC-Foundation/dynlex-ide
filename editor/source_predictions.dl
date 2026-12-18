@@ -1,0 +1,97 @@
+import source_documents.dl
+import source_priors.dl
+
+class:
+    patterns:
+        UI typing history
+    members:
+        words as a string
+        changed as a boolean
+
+to get [UI statement starts at] {integer:first} [in] {string:source}:
+    set cursor to first
+    loop while cursor > 0:
+        decrement cursor
+        set code to (the character at cursor in source) as an integer
+        if code = 10:
+            return true
+        if (code != 9) and (code != 32):
+            return false
+    return true
+
+# Record only completed statement heads, never arguments or whole lines.
+to [remember UI statement before] {integer:end} [in] {string:source} [using] {a pointer to UI typing history:history}:
+    set word to the UI leading word at byte (the UI line start before end in source) in source
+    if (word's length < 3) or (end < word's length):
+        return nothing
+    if ((UI statement starts at (end - word's length) in source) = false) or ((the substring of source from (end - word's length) spanning (word's length) bytes) != word):
+        return nothing
+    set history's words to word + ("\n" + history's words)
+    if history's words' length > 512:
+        set limit to the UI line start before 512 in (history's words)
+        set history's words to the substring of (history's words) from 0 spanning limit bytes
+    set history's changed to true
+
+# Sample a bounded window. A project with thousands of files must not cause
+# a scan of all its sources when a single character is typed.
+to get [collect UI words starting with] {string:initial} [from] {string:source} [before] {integer:end} [within] {integer:budget} [bytes weighted] {integer:weight} [into] {a pointer to JSON value:counts}:
+    set start to the maximum of 0 and (end - budget)
+    set total to 0
+    set fresh to start = 0
+    loop index from start to end:
+        if fresh:
+            set word to the UI leading word at byte index in source
+            if (word starts with initial) and (word's length >= 2):
+                count UI word word with weight weight among counts
+                add weight to total
+        set fresh to ((the character at index in source) as an integer) = 10
+    return total
+
+to get [the dominant UI word among] {a pointer to JSON value:counts} [with total] {integer:total}:
+    loop index from 0 to (counts's length):
+        set member to the item at index in (counts's members)
+        set votes to (member's value's number) as an integer
+        if (member's name's length >= 3) and ((votes >= 400) and ((votes * 5) >= (total * 4))):
+            return member's name
+    return the string form of ""
+
+to get [the UI prediction after] {string:prefix} [at] {integer:caret} [in] {a pointer to UI source document:document} [using] {a pointer to UI typing history:history}:
+    set source to document's source
+    set first to caret - prefix's length
+    if (UI statement starts at first in source) = false:
+        return the string form of ""
+    set initial to the substring of prefix from 0 spanning 1 byte
+    set code to (the character at 0 in prefix) as an integer
+    if (code < 97) or (code > 122):
+        return the string form of ""
+    set counts to a new JSON value of kind the JSON object kind
+    # Normalize the corpus to five observations. One local use adds 100
+    # points and a recently typed word adds 200. Unseen rivals keep their mass.
+    set samples to seed UI word counts for initial among counts
+    set total to 0
+    if samples > 0:
+        set winner to (the item at 0 in (counts's members))'s name
+        set votes to ((the UI word count for winner among counts) * 500) / samples
+        set JSON member (JSON number winner is votes) in counts
+        set total to 500
+    add (collect UI words starting with initial from (history's words) before (history's words' length) within 512 bytes weighted 200 into counts) to total
+    add (collect UI words starting with initial from source before first within 4096 bytes weighted 100 into counts) to total
+    set project to document's project
+    set budget to 4096
+    set index to 0
+    loop while ((budget > 0) and (index <= project's files' length)) and (index < 16):
+        set name to project's entry's filename
+        set text to project's entry's source
+        if index > 0:
+            set member to the item at (index - 1) in (project's files' members)
+            set name to member's name
+            set text to member's value's text
+        if (name != document's filename) and (name ends with ".dl"):
+            add (collect UI words starting with initial from text before (text's length) within budget bytes weighted 100 into counts) to total
+            set budget to budget - (text's length)
+        increment index
+    set result to the dominant UI word among counts with total total
+    free counts
+    if result starts with prefix:
+        return result
+    return the string form of ""

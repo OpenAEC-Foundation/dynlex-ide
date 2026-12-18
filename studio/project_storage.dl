@@ -114,6 +114,13 @@ to [open saved Studio projects in] {a pointer to website state:state}:
     if (browser's rows = (0 as a pointer to JSON value)) or (browser's opened):
         return nothing
     set browser's opened to true
+    set result to the Studio storage reply to (a JSON object containing [JSON text "action" is "get", JSON text "key" is "dynlex-studio-statement-words"]) in state
+    if result != (0 as a pointer to JSON value):
+        set stored to the JSON member named "value" in result
+        if stored's kind = the JSON text kind:
+            if stored's text's length <= 512:
+                set state's language's tools' history's words to stored's text
+        free result
     loop mode from 0 to 2:
         store (the Studio project storage key for mode) into (browser's storage keys) at mode
         ignore restore Studio project for mode mode from storage in state
@@ -126,6 +133,12 @@ to [save changed Studio projects in] {a pointer to website state:state}:
     set browser to the address of (state's studio files)
     if browser's opened = false:
         return nothing
+    set history to the address of (state's language's tools' history)
+    if history's changed:
+        set history's changed to false
+        set result to the Studio storage reply to (a JSON object containing [JSON text "action" is "set", JSON text "key" is "dynlex-studio-statement-words", JSON text "value" is (history's words)]) in state
+        if result != (0 as a pointer to JSON value):
+            free result
     loop mode from 0 to 2:
         set editor to the Studio editor for mode mode in state
         set project to editor's document's project

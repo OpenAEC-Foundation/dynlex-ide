@@ -1,5 +1,7 @@
 import source_workspace.dl
 import source_completions.dl
+import source_completion_cache.dl
+import source_triggers.dl
 import ../../dynlex-ui/ui/text_input.dl
 
 the explicit UI completion hint means: "↑ ↓ choose · Tab/Enter insert · Esc close"
@@ -31,6 +33,9 @@ to [request UI source completions in] {a pointer to UI source tools:tools} [auto
     set tools's mode to 1
     set tools's automatic to automatic
     set tools's completion prefix to prefix
+    if prefix = "":
+        set tools's prediction to ""
+        set tools's cached prefix to ""
     set tools's accepts enter to automatic = false
     if automatic = false:
         show UI choice popover (the address of (tools's choices)) reporting "Finding suggestions…" with hint (the explicit UI completion hint) in (tools's view)
@@ -47,6 +52,8 @@ to [accept the UI source completion in] {a pointer to UI source tools:tools}:
         free command
         set command to a copy of JSON-RPC node (the JSON member named "command" in item)
     if change's succeeded:
+        if (the UI completion insertion for item) ends with " ":
+            remember UI statement before (change's caret - 1) in (change's text) using (the address of (tools's history))
         commit UI text (change's text) selecting (change's caret) through (change's caret) in (tools's view)
         edit UI source document (tools's document) to (change's text) at (tools's view's seconds) seconds
     if change's succeeded = false:
@@ -56,4 +63,56 @@ to [accept the UI source completion in] {a pointer to UI source tools:tools}:
         if command's kind != the JSON null kind:
             execute UI source command command in tools
     free command
+
+to [advance UI typing suggestions in] {a pointer to UI source tools:tools}:
+    set view to tools's view
+    set caret to view's selection's caret
+    if caret != view's selection's anchor:
+        set tools's edited to false
+        return nothing
+    if tools's evaluated = false:
+        set tools's evaluated to true
+        set prefix to the automatic UI source prefix at byte caret in (tools's source)
+        if prefix = "":
+            set tools's edited to false
+            return nothing
+        set tools's completion prefix to prefix
+        set tools's prediction to the UI prediction after prefix at caret in (tools's document) using (the address of (tools's history))
+        if (prefix's length = 1) and (tools's prediction = ""):
+            set tools's edited to false
+            return nothing
+        if can refine UI completions in tools for prefix:
+            request UI source completions in tools automatically true matching prefix
+            refine UI completions in tools
+            return nothing
+    if (tools's prediction != "") or (view's seconds >= tools's deadline):
+        request UI source completions in tools automatically true matching (tools's completion prefix)
+    else:
+        poll UI view view again
+
+to [collect UI typing suggestions in] {a pointer to UI source tools:tools}:
+    cache UI completions in tools
+    set prefix to tools's completion prefix
+    set result to tools's query's result
+    free tools's items
+    set tools's items to a new JSON-RPC array
+    set tools's ghost to ""
+    # Never invent a pattern. Require the exact predicted edit in this context.
+    set caret to tools's position
+    set source to tools's source
+    set atEnd to (caret = source's length) or (((the character at caret in source) as an integer) = 10)
+    if (tools's prediction != "") and (atEnd and (result's kind != the JSON null kind)):
+        set items to result
+        if result's kind = the JSON object kind:
+            set items to the JSON member named "items" in result
+        loop index from 0 to (items's length):
+            set item to the JSON value at index index in items
+            if ((the UI completion insertion for item) trimmed) = tools's prediction:
+                if UI completion item saves typing after prefix:
+                    add (a copy of JSON-RPC node item) to the JSON array (tools's items)
+                    set tools's ghost to the substring of (tools's prediction) from (prefix's length) spanning (tools's prediction's length - prefix's length) bytes
+                return nothing
+    if prefix's length != 1:
+        free tools's items
+        set tools's items to UI source completion items from result automatically (tools's automatic) matching prefix
 

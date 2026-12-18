@@ -71,7 +71,8 @@ to [paint Studio breakpoint gutter] {a pointer:context} [on] {UI frame:frame}:
                         set marked to true
             if marked or (hover and (y <= cursor's y < (y + row's height))):
                 set radius to the minimum of 5.0 and ((lane's width / 2.0) - 1.0)
-                draw a UI disc at (a UI point at x and (y + row's height / 2.0)) with radius radius in (UI ink 232 74 87) opacity (255 if marked, else 120) on frame
+                set red to UI ink 232 74 87
+                draw a UI disc at (a UI point at x and (y + row's height / 2.0)) with radius radius from red to red opacity (255 if marked, else 120) on frame
         set previous to row's number
         set row to row's next
     restore UI clip saved in view on frame

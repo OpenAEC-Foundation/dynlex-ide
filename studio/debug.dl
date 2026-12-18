@@ -37,7 +37,10 @@ to [send Studio breakpoints in] {a pointer to website state:state}:
 to [toggle the Studio breakpoint in] {a pointer to website state:state}:
     set editor to the website source editor in state
     remember the UI source location of editor in (state's view)
-    set position to the UI analysis position for source byte (editor's current's caret) in (editor's document)
+    toggle Studio breakpoint at (editor's current's caret) in editor using state
+
+to [toggle Studio breakpoint at] {integer:offset} [in] {a pointer to UI source editor:editor} [using] {a pointer to website state:state}:
+    set position to the UI analysis position for source byte offset in (editor's document)
     set point to a JSON object containing [JSON text "uri" is (editor's document's uri), JSON number "line" is (the JSON number named "line" in position)]
     free position
     set key to the Studio debug breakpoint key of point
@@ -59,6 +62,7 @@ to [toggle the Studio breakpoint in] {a pointer to website state:state}:
     free points
     set state's studio debug's breakpoints to next
     send Studio breakpoints in state
+    set state's view's damaged to true
 
 to get [follow Studio debug action] {string:action} [in] {a pointer to website state:state}:
     if action = "action:clear-breakpoints-ide":

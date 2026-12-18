@@ -1,0 +1,103 @@
+import source_buffers.dl
+import ../../dynlex-ui/ui/text_input.dl
+
+class:
+    patterns:
+        UI line edit
+    members:
+        text as a string
+        anchor as an integer
+        caret as an integer
+
+to get [the UI line content start at] {integer:first} [before] {integer:last} [in] {string:text}:
+    set index to first
+    loop while (index < last) and (((the character at index in text) = (32 as a byte)) or ((the character at index in text) = (9 as a byte))):
+        increment index
+    return index
+
+to get [UI position] {integer:offset} [after comment at] {integer:start} [changing by] {integer:change}:
+    if offset < start:
+        return offset
+    return the maximum of start and (offset + change)
+
+# A selection ending at the next line's start only covers the previous line.
+# Plan the direction once, then remap both ends and commit a single undo step.
+to get [the UI comment edit of] {string:text} [from] {integer:anchor} [through] {integer:caret}:
+    scan lines in text and set scanned to it
+    require condition (scanned succeeded) reporting "Invalid source text"
+    set lines to the line index of scanned
+    set low to the minimum of anchor and caret
+    set high to the maximum of anchor and caret
+    set first to (the line number at byte offset low in lines)'s position
+    set last to (the line number at byte offset high in lines)'s position
+    if (high > low) and ((the start of line last in lines)'s position = high):
+        decrement last
+    set remove to true
+    loop row from first through last:
+        set end to (the content end of line row in lines)'s position
+        set start to the UI line content start at ((the start of line row in lines)'s position) before end in text
+        if start < end:
+            if (the character at start in text) != (35 as a byte):
+                set remove to false
+        else if first = last:
+            set remove to false
+    set output to a new string buffer containing (text's length + ((last - first) + 1) * 2) bytes
+    set result to @intrinsic("construct", UI line edit, the string form of "", anchor, caret)
+    set copied and written to 0
+    loop row from first through last:
+        set end to (the content end of line row in lines)'s position
+        set start to the UI line content start at ((the start of line row in lines)'s position) before end in text
+        if (start < end) or (first = last):
+            loop while copied < start:
+                store (the character at copied in text) into (the data of output) at written
+                increment copied
+                increment written
+            set insertion to written
+            set change to 2
+            if remove:
+                increment copied
+                set change to -1
+                if (copied < end) and ((the character at copied in text) = (32 as a byte)):
+                    increment copied
+                    set change to -2
+            else:
+                store (35 as a byte) into (the data of output) at written
+                increment written
+                store (32 as a byte) into (the data of output) at written
+                increment written
+            set result's anchor to UI position (result's anchor) after comment at insertion changing by change
+            set result's caret to UI position (result's caret) after comment at insertion changing by change
+    free lines
+    loop while copied < text's length:
+        store (the character at copied in text) into (the data of output) at written
+        increment copied
+        increment written
+    set result's text to the substring of output from 0 spanning written bytes
+    return result
+
+to [toggle UI source comments in] {a pointer to UI source editor:editor} [using] {a pointer to UI view:view}:
+    remember the UI source location of editor in view
+    set buffer to editor's current
+    restore UI source location buffer in editor in view
+    set edit to the UI comment edit of (view's selection's caret source's text) from (buffer's anchor) through (buffer's caret)
+    commit UI text (edit's text) selecting (edit's anchor) through (edit's caret) in view
+
+to get [the UI source coordinates of] {a pointer to UI source editor:editor} [in] {a pointer to UI view:view}:
+    remember the UI source location of editor in view
+    set layout to the UI layout for element (editor's node) in view
+    set text to (the UI value for (editor's node) in (view's instance))'s text
+    set caret to editor's current's caret
+    set row to layout's lines
+    set number to 1
+    set offset to 0
+    loop while (row != (0 as a pointer to UI text line)) and (row's start <= caret):
+        if row's number != number:
+            set number to row's number
+            set offset to row's start
+        set row to row's next
+    set column to 1
+    loop while offset < caret:
+        set character to the UTF8 character at offset in text
+        set column to column + (4 if character's code = 9, else 1)
+        set offset to character's next
+    return formatted "Ln {number}, Col {column}"

@@ -55,6 +55,7 @@ to [restore UI source location] {a pointer to UI source buffer:buffer} [in] {a p
     set layout's text scroll to buffer's horizontal
     set layout's scroll position to buffer's vertical
     set layout's scroll target to buffer's vertical
+    set layout's scrolling to false
     set view's damaged to true
 
 to [bind UI source document] {a pointer to UI source document:document} [in] {a pointer to UI source editor:editor} [in] {a pointer to UI view:view}:

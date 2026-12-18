@@ -11,6 +11,7 @@ document DynLex IDE using no UI appearance:
                         command link "Rename file command" titled "Rename file" with icon "rename" to "action:prompt-rename-studio-file" using IDE command appearance
                         command link "Delete file command" titled "Delete file" with icon "delete" to "action:prompt-delete-studio-file" using IDE command appearance
                         command link "Save source" titled "Save source" with icon "save" to "action:save-source" using IDE command appearance
+                        command link "Toggle line comment" titled "Toggle comment (Ctrl+/)" with icon "" to "action:toggle-comment" using IDE command appearance
                         command link "Add library command" titled "Add library" with icon "new-file" to "action:add-library" using IDE command appearance
                     command menu "Run menu" titled "Run" using IDE menu appearance:
                         command link "Run program" titled "Run program" with icon "play" to "action:run-ide" using IDE command appearance
@@ -27,6 +28,7 @@ document DynLex IDE using no UI appearance:
                         command link "Toggle breakpoint" titled "Toggle breakpoint" with icon "breakpoint" to "action:breakpoint-ide" using IDE command appearance
                         command link "Clear breakpoints" titled "Clear breakpoints" with icon "clear-breakpoints" to "action:clear-breakpoints-ide" using IDE command appearance
                     command menu "View menu" titled "View" using IDE menu appearance:
+                        command link "Go to line" titled "Go to line (Ctrl+G)" with icon "" to "action:go-to-line" using IDE command appearance
                         command link "Show files" titled "Files" with icon "folder" to "action:studio-files" using IDE command appearance
                         command link "Show debugger" titled "Debugger" with icon "debug" to "action:studio-debugger" using IDE command appearance
                         command link "Show problems" titled "Problems" with icon "fix" to "action:studio-problems" using IDE command appearance
@@ -35,12 +37,20 @@ document DynLex IDE using no UI appearance:
                         command link "Keyboard shortcuts" titled "Keyboard shortcuts" with icon "keys" to "action:studio-shortcuts" using IDE command appearance
                         command link "Language reference" titled "Language reference" with icon "docs" to "/wiki/index.html" using IDE command appearance
                     icon link "Toolbar Save" titled "Save source (Ctrl+S)" with icon "save" to "action:save-source" using IDE command appearance
+            view group "Studio jump" using no UI appearance:
+                region "Line navigation" using IDE toolbar appearance:
+                    paragraph "Line prompt" containing "Go to line" using IDE signal appearance
+                    text field "Line number" containing "" using IDE jump field appearance
+                    command link "Jump to line" titled "Go" with icon "" to "action:jump-to-line" using IDE command appearance
+                    command link "Cancel jump" titled "Cancel" with icon "" to "action:cancel-jump" using IDE command appearance
+                    paragraph "Line range" containing "" using IDE signal appearance
             view group "Studio appearance notice" using no UI appearance:
                 paragraph "Studio appearance error" containing "An error occurred. Check the log." using IDE signal appearance
             IDE workbench named "Studio workspace" editing ((Studio editors panel) wearing UI workbench editor area appearance) with panels ((IDE panels named "Studio inspector" with files (Studio files panel) debug (Studio debug panel) problems (Studio problems panel) output (Studio output panel) help (Studio help panel) using UI workbench panels appearance) wearing UI workbench inspector area appearance) using UI workbench layout appearance
             region "Studio status bar" using IDE status bar appearance:
                 paragraph "IDE status" containing "Ready." using IDE signal appearance
                 paragraph "IDE analysis" containing "Language service waiting." using IDE signal appearance
+                paragraph "Cursor position" containing "Ln 1, Col 1" using IDE signal appearance
         region "Studio full screen" using IDE full screen preview appearance:
             surface "Full screen shader preview" using IDE full screen surface appearance
             region "Studio full screen controls" using IDE full screen controls appearance:

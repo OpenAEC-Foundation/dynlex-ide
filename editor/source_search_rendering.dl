@@ -77,5 +77,6 @@ to [reveal the UI source search match in] {a pointer to UI source editor:editor}
         set view's reveal caret to true
     set layout to the UI layout for element (editor's node) in view
     refresh UI text geometry for (the address of (layout's text source)) in view
+    expand UI folds containing (match's start) in layout using view
     reveal UI text byte (match's end) in layout within (the UI form text bounds of layout in (layout's painted bounds))
     set view's damaged to true

@@ -5,6 +5,19 @@ number follows the caret. Wrapped rows share one number, and blank lines keep
 their place. Click a number to select that line, including its line break.
 The numbers stay out of copied text.
 
+Use the chevrons beside the numbers to collapse indented blocks. Each buffer
+remembers its own folds. Go to line (Ctrl+G) and Find reveal hidden matches.
+The status bar shows the current source line and column. Ctrl+/ toggles a line
+comment on the current line or selected lines as one undoable edit.
+
+In Program mode click the margin left of the line number to toggle a breakpoint
+on an editable source, or use F9. Start debugging with F5. The red markers and
+the debugger panel reflect the same breakpoints.
+
+Output has independent line numbers and a draggable scrollbar. New lines follow
+the end of the log until you scroll up. Scroll to the bottom to resume following.
+Copy output preserves the original text.
+
 Import `editor/source_workspace.dl` to add language analysis to source controls.
 A workspace discovers every `editor` in an instance and owns its document models.
 It follows page and tab selection, prioritizes focused/visible sources, debounces

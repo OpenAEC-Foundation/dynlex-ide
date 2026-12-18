@@ -1,0 +1,77 @@
+import debug.dl
+import ../../dynlex-ui/ui/document_forms.dl
+import ../../dynlex-ui/ui/shapes.dl
+import ../../dynlex-ui/ui/clipping.dl
+
+# The left padding is a separate target from line selection and folding.
+to get [the Studio marker lane of] {a pointer to UI layout:layout}:
+    set box to layout's painted bounds
+    set clip to the UI form text bounds of layout in box
+    return UI box at (box's x) (clip's y) sized (layout's appearance's padding) (clip's height)
+
+to get [read Studio breakpoint gutter in] {a pointer to website state:state}:
+    set view to state's view
+    if (view's input kind != 2) or (view's input code != 1):
+        return false
+    if (the website editor uses shaders in state) or (view's popup != (0 as a pointer to UI layout)):
+        return false
+    set editor to the website source editor in state
+    set layout to the UI layout for element (editor's node) in view
+    set cursor to the UI cursor in view
+    if ((cursor is inside (layout's hit bounds)) = false) or (editor's document's writable = false):
+        return false
+    set lane to the Studio marker lane of layout
+    if (cursor is inside lane) = false:
+        return false
+    set offset to (cursor's y - lane's y) + layout's scroll position
+    set row to layout's lines
+    set first to row
+    loop while row != (0 as a pointer to UI text line):
+        if row's number != first's number:
+            set first to row
+        if (row's hidden = false) and (offset < (row's top + row's height)):
+            toggle Studio breakpoint at (first's start) in editor using state
+            return true
+        set row to row's next
+    return false
+
+to [paint Studio breakpoint gutter] {a pointer:context} [on] {UI frame:frame}:
+    set state to context as a pointer to website state
+    if (state's route != "/ide/index.html") or (the website editor uses shaders in state):
+        return nothing
+    set view to frame's view
+    set editor to the website source editor in state
+    set layout to the UI layout for element (editor's node) in view
+    if (layout's paint generation != view's paint count) or (editor's document's writable = false):
+        return nothing
+    set lane to the Studio marker lane of layout
+    set cursor to the UI cursor in view
+    set points to state's studio debug's breakpoints
+    set hover to cursor is inside lane
+    if (points's length = 0) and (hover = false):
+        return nothing
+    set prefix to editor's document's prefix
+    set shift to -1
+    loop index from 0 to (prefix's length):
+        if (the character at index in prefix) = (10 as a byte):
+            increment shift
+    set saved to a UI clip restricted to lane in view on frame
+    set row to layout's lines
+    set previous to 0
+    set x to lane's x + lane's width / 2.0
+    set top to lane's y - layout's scroll position
+    loop while (row != (0 as a pointer to UI text line)) and ((row's top + top) < (lane's y + lane's height)):
+        set y to top + row's top
+        if (row's hidden = false) and ((row's number != previous) and ((y + row's height) > lane's y)):
+            set marked to false
+            loop index from 0 to (points's length):
+                set point to the JSON value at index index in points
+                if ((the JSON number named "line" in point) as an integer) = (row's number + shift):
+                    if (the JSON text named "uri" in point) = editor's document's uri:
+                        set marked to true
+            if marked or (hover and (y <= cursor's y < (y + row's height))):
+                set radius to the minimum of 5.0 and ((lane's width / 2.0) - 1.0)
+                draw a UI disc at (a UI point at x and (y + row's height / 2.0)) with radius radius in (UI ink 232 74 87) opacity (255 if marked, else 120) on frame
+        set previous to row's number
+        set row to row's next
+    restore UI clip saved in view on frame

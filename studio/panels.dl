@@ -8,7 +8,7 @@ document Studio editors panel using no UI appearance:
         tab "Program":
             source pane "IDE source" containing "import lib/std.dl\n\nprint line \"Hello from DynLex.\"" with commands (Studio source commands named "Program execution controls") using IDE code appearance
         tab "Shader":
-            source pane "Shader source" containing the default website shader source with commands (Studio source commands named "Shader execution controls") using IDE code appearance
+            source pane "Shader source" containing the default website shader source with commands (Studio source commands named "Shader execution controls") using IDE shader code appearance
             region "Shader result" using IDE console appearance:
                 region "Shader preview header" using IDE console header appearance:
                     paragraph "Shader preview" using IDE console title appearance
@@ -99,4 +99,4 @@ document Studio help panel using no UI appearance:
     region "Studio keyboard help" using IDE panel content appearance:
         paragraph "Keyboard shortcuts title" containing "Keyboard shortcuts" using IDE panel heading appearance
         paragraph "Run shortcuts" containing "F5  Debug / continue\nShift+F5  Stop\nF9  Toggle breakpoint\nF10  Step over\nF11  Step into\nShift+F11  Step out" using IDE signal appearance
-        paragraph "Editor shortcuts" containing "Ctrl+S  Save source\nCtrl+F  Find\nCtrl+Space  All suggestions\nTab  Accept suggestion\n↑ ↓ then Enter  Choose and insert\nEsc  Dismiss suggestions\nCtrl+.  Quick fix\nShift+F10  Context menu\nF12  Definition\nAlt+Left  Go back\nCtrl+Shift+O  Outline" using IDE signal appearance
+        paragraph "Editor shortcuts" containing "Ctrl+S  Save source\nCtrl+F  Find\nCtrl+G  Go to line\nCtrl+/  Toggle comment\nCtrl+Space  All suggestions\nTab  Accept suggestion\n↑ ↓ then Enter  Choose and insert\nEsc  Dismiss suggestions\nCtrl+.  Quick fix\nShift+F10  Context menu\nF12  Definition\nAlt+Left  Go back\nCtrl+Shift+O  Outline" using IDE signal appearance

@@ -43,11 +43,16 @@ to [advance website language analysis in] {a pointer to website state:state}:
         display Studio files in state
         save changed Studio projects in state
         present Studio chrome in state
+        set editor to the website source editor in state
+        set the "Toggle line comment" control in (view's instance) enabled (editor's document's writable)
+        set the text of "Cursor position" in (view's instance) to (the UI source coordinates of editor in view)
     if UI source workspace (state's language) awaits an edit deadline at (view's seconds) seconds:
         poll UI view view again
 
 to [notice website source edit] {a pointer to UI instance:instance}:
     set state to the website state in instance
+    set document to (the website source editor in state)'s document
+    set before to document's source
     if state's studio debug's active:
         stop website program 2 in state
     if the website editor uses shaders in state:
@@ -57,4 +62,5 @@ to [notice website source edit] {a pointer to UI instance:instance}:
         set state's shader editor's source failed to false
         set the text of "Run program" in instance to "Build shader"
     synchronize UI source workspace (state's language) at (state's view's seconds) seconds
+    move Studio breakpoints in document from before using state
     save changed Studio projects in state

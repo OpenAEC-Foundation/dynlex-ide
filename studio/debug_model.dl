@@ -53,6 +53,38 @@ to get [the Studio debug breakpoint key of] {a pointer to JSON value:point}:
     set line to (the JSON number named "line" in point) as an integer
     return formatted "{uri}:{line}"
 
+# Breakpoints below a multiline edit follow the surviving source. A removed
+# statement loses its breakpoint instead of stopping at an unrelated statement.
+to [move Studio breakpoints in] {a pointer to UI source document:document} [from] {string:before} [using] {a pointer to website state:state}:
+    set points to state's studio debug's breakpoints
+    if (points's length = 0) or (before = document's source):
+        return nothing
+    set edit to the UI source replacement from before to (document's source)
+    set first to the UI language position at byte (document's prefix's length + edit's start) in (document's prefix + before)
+    set last to the UI language position at byte (document's prefix's length + edit's end) in (document's prefix + before)
+    set start to (the JSON number named "line" in first) as an integer
+    set end to (the JSON number named "line" in last) as an integer
+    set column to (the JSON number named "character" in first) as an integer
+    free first
+    free last
+    set delta to start - end
+    loop index from 0 to (edit's text's length):
+        if (the character at index in (edit's text)) = (10 as a byte):
+            increment delta
+    if delta != 0:
+        set next to a new JSON value of kind the JSON array kind
+        loop index from 0 to (points's length):
+            set point to the JSON value at index index in points
+            set line to (the JSON number named "line" in point) as an integer
+            set affected to ((the JSON text named "uri" in point) = document's uri) and ((line > start) or ((line = start) and (column = 0)))
+            if affected = false:
+                add (a copy of JSON-RPC node point) to the JSON array next
+            else if line >= end:
+                add (a JSON object containing [JSON text "uri" is (document's uri), JSON number "line" is (line + delta)]) to the JSON array next
+        free points
+        set state's studio debug's breakpoints to next
+    display Studio breakpoints in state
+
 to [display Studio debug controls in] {a pointer to website state:state}:
     set session to the address of (state's studio debug)
     set instance to state's view's instance

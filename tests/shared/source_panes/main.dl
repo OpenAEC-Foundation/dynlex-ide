@@ -1,6 +1,16 @@
 import ../../../../dynlex-ui/testing/driver.dl
 import ../../../editor/source_tools.dl
 import ../../../editor/source_panes.dl
+import ../../../editor/source_lines.dl
+
+set original to the string form of "α\n  print line 1\n\n  print line 2\nend"
+set limit to original's length - 3
+set commented to the UI comment edit of original from limit through 3
+require condition (commented's text = "α\n  # print line 1\n\n  # print line 2\nend") reporting "Selection must exclude its final line when it ends at column one"
+set restored to the UI comment edit of (commented's text) from (commented's anchor) through (commented's caret)
+require condition ((restored's text = original) and ((restored's caret = 3) and (restored's anchor = limit))) reporting "Toggling twice lost text or reversed the selection"
+set blank to the UI comment edit of (the string form of "  ") from 2 through 2
+require condition ((blank's text = "  # ") and (blank's caret = 4)) reporting "A blank indented line did not start a comment"
 
 appearance code appearance:
     padding is 12

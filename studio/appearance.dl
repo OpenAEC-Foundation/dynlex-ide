@@ -87,21 +87,33 @@ appearance IDE card appearance:
 
 appearance IDE code appearance:
     show line numbers
+    show code structure
     background is palette color "Editor background"
     text is palette color "Editor text"
     border is palette color "Studio border"
     border width is 1
     corner radius is 8
-    height is 440
+    minimum height is 210
+    fill viewport leaving 248
     padding is 16
     font is "assets/fonts/JetBrainsMono-400.ttf"
     font size is 14
     line spacing is 1.65
     when viewport is below 900:
-        height is 360
+        fill viewport leaving 460
     when viewport is below 700:
-        height is 300
+        fill viewport leaving 544
         padding is 12
+
+appearance IDE shader code appearance:
+    use IDE code appearance
+    fill viewport leaving 500
+    when viewport is below 900:
+        fill viewport leaving 560
+
+appearance IDE jump field appearance:
+    use IDE field appearance
+    maximum width is 105
 
 appearance IDE tabs appearance:
     tabs fit contents
@@ -151,11 +163,18 @@ appearance IDE output text appearance:
 
 appearance IDE console output appearance:
     use IDE output text appearance
-    height is 100
+    show line numbers
+    follow output
+    minimum height is 120
+    fill viewport leaving 310
     lines do not wrap
+    when viewport is below 900:
+        fill viewport leaving 0
+        height is 120
 
 appearance IDE file tree appearance:
-    use IDE console output appearance
+    use IDE output text appearance
+    lines do not wrap
     height is 320
     padding is 4
 

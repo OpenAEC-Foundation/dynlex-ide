@@ -1,4 +1,5 @@
 import debug.dl
+import breakpoint_gutter.dl
 
 to get [the clicked Studio debug row of] {C string:label} [in] {a pointer to UI view:view}:
     set node to the control labeled label in (view's instance)
@@ -23,7 +24,11 @@ to get [the clicked Studio debug row of] {C string:label} [in] {a pointer to UI 
 to get [read Studio debugger] {a pointer:context} [in] {a pointer to UI view:view}:
     set state to context as a pointer to website state
     set session to the address of (state's studio debug)
-    if (state's route != "/ide/index.html") or ((state's programs + 2)'s paused = false):
+    if state's route != "/ide/index.html":
+        return false
+    if read Studio breakpoint gutter in state:
+        return true
+    if (state's programs + 2)'s paused = false:
         return false
     set row to the clicked Studio debug row of "Debug stack" in view
     if row >= 0:
@@ -58,7 +63,7 @@ to [initialize Studio debugging in] {a pointer to website state:state}:
     set session's breakpoints to a new JSON value of kind the JSON array kind
     set session's children to a new JSON value of kind the JSON object kind
     set session's expanded to a new JSON value of kind the JSON object kind
-    set session's overlay to a UI overlay in (state's view) with context (state as a pointer) handling input ((the function named "read Studio debugger $ in $") as a pointer) painting (0 as a pointer) closing (0 as a pointer)
+    set session's overlay to a UI overlay in (state's view) with context (state as a pointer) handling input ((the function named "read Studio debugger $ in $") as a pointer) painting ((the function named "paint Studio breakpoint gutter $ on $") as a pointer) closing (0 as a pointer)
     display Studio debug controls in state
 
 to [close Studio debugging in] {a pointer to website state:state}:

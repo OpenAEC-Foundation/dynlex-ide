@@ -1,4 +1,5 @@
 import file_prompt.dl
+import navigation.dl
 import ../../dynlex-ui/ui/key_bindings.dl
 
 class:
@@ -76,6 +77,7 @@ to [present Studio chrome in] {a pointer to website state:state}:
 
 to [initialize Studio chrome in] {a pointer to website state:state}:
     set instance to state's view's instance
+    bind Studio line commands in instance
     set the value of "Studio file prompt" in instance to -1
     set the value of "Studio inspector" in instance to 0
     for each modifiers in [2, 8]:
@@ -83,6 +85,8 @@ to [initialize Studio chrome in] {a pointer to website state:state}:
 
 to get [follow Studio chrome action] {string:destination} [in] {a pointer to website state:state}:
     set instance to state's view's instance
+    if follow Studio line action destination in state:
+        return true
     set targets to ["action:studio-files", "action:studio-debugger", "action:studio-problems", "action:studio-shortcuts"]
     loop index from 0 to the length of targets:
         if destination = (the item at index in targets):

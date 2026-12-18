@@ -179,7 +179,9 @@ appearance IDE file tree appearance:
     padding is 4
 
 appearance IDE debug data appearance:
-    use IDE file tree appearance
+    use IDE output text appearance
+    font size is 13
+    padding is 4
     height is 80
 
 appearance IDE variables appearance:

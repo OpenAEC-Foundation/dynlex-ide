@@ -1,4 +1,5 @@
 import source_workspace.dl
+import source_debug_values.dl
 
 # Both full and embedded views read the canonical project and debugger data.
 to [present runnable IDE files for] {a pointer to UI source editor:editor}:
@@ -27,8 +28,6 @@ to [present runnable IDE debug data] {a pointer to JSON value:frames} [for] {a p
         set variables to the JSON member named "variables" in (the JSON value at index 0 in frames)
         loop index from 0 to (variables's length):
             set variable to the JSON value at index index in variables
-            set name to the JSON text named "name" in variable
-            set value to the JSON text named "value" in variable
-            set text to formatted "{text}{name} = {value}\n"
+            set text to formatted "{text}{the UI debug description of variable}\n"
     set UI text of (the UI element labeled "Workbench debug" in (editor's workbench's node)) in (editor's workspace's instance) to text
     show UI workbench debug information for editor

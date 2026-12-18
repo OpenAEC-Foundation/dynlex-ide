@@ -14,6 +14,11 @@ In Program mode click the margin left of the line number to toggle a breakpoint
 on an editable source, or use F9. Start debugging with F5. The red markers and
 the debugger panel reflect the same breakpoints.
 
+While paused, hover over a variable or open Variables to read its live value
+and type, for example `x = 3 as a 32-bit integer`. Both views use the compiler’s
+type descriptions. Select a call in the stack to inspect its variables.
+Click `+` to inspect members, array elements or a pointer’s target.
+
 Output has independent line numbers and a draggable scrollbar. New lines follow
 the end of the log until you scroll up. Scroll to the bottom to resume following.
 Copy output preserves the original text.

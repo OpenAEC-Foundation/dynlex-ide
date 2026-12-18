@@ -167,10 +167,7 @@ to [append Studio debug variable] {a pointer to JSON value:variable} [at depth] 
     loop level from 0 to depth:
         set prefix to prefix + "  "
     set marker to "- " if expanded, else ("+ " if expandable, else "  ")
-    set name to the JSON text named "name" in variable
-    set kind to the JSON text named "type" in variable
-    set value to the JSON text named "value" in variable
-    set the value at text to formatted "{the value at text}{prefix}{marker}{name}: {kind} = {value}\n"
+    set the value at text to formatted "{the value at text}{prefix}{marker}{the UI debug description of variable}\n"
     add (a JSON object containing [JSON number "reference" is reference, JSON number "start" is 0]) to the JSON array (session's rows)
     if expanded and (session's children has JSON member named key):
         set children to the JSON member named key in (session's children)

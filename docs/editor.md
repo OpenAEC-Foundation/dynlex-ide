@@ -84,7 +84,9 @@ such as completing `print`, the editor offers direct next words such as `line`.
 
 At the end of a line, type `loo` and choose `loop {} times`. Studio inserts
 the section opener and places the caret in the empty count field. Type a
-number or pick an in-scope variable using Tab or the mouse. Tab moves to
+number or pick an in-scope variable using Tab or the mouse. Empty fields
+offer variables. Start typing an expression or press Ctrl+Space to see
+other alternatives. Tab moves to
 the next field when the menu is closed, and the final Tab leaves the caret
 after the template. Shift+Tab selects the preceding field. Escape closes
 an open list and another Escape ends field navigation. The braces are

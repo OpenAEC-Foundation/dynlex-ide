@@ -12,7 +12,7 @@ free sorted
 
 set literal to a JSON object containing [JSON text "label" is "print ", JSON text "sortText" is "0_print "]
 set argument to a JSON object containing [JSON text "label" is "previous", JSON text "sortText" is "1_previous"]
-set local to a JSON object containing [JSON text "label" is "price", JSON text "sortText" is "2_price"]
+set local to a JSON object containing [JSON text "label" is "price", JSON number "kind" is 6.0, JSON text "sortText" is "2_price"]
 set operator to a JSON object containing [JSON text "label" is "+", JSON text "sortText" is "0_+"]
 set response to a JSON array containing [argument, local, operator, literal]
 set sorted to UI source completion items from response automatically true matching "pr"
@@ -20,6 +20,12 @@ require condition ((sorted's length = 3) and ((the JSON text named "label" in (t
 free sorted
 set sorted to UI source completion items from response automatically true matching ""
 require condition ((sorted's length = 1) and ((the JSON text named "label" in (the JSON value at index 0 in sorted)) = "print ")) reporting "Continuation suggested operators or arbitrary arguments."
+free sorted
+set sorted to UI source completion items from response automatically true matching "" in field true
+require condition ((sorted's length = 1) and ((the JSON text named "label" in (the JSON value at index 0 in sorted)) = "price")) reporting "An empty argument should suggest local variables without listing unrelated functions."
+free sorted
+set sorted to UI source completion items from response automatically false matching "" in field true
+require condition (sorted's length = 4) reporting "Manual suggestions inside an argument lost expression completions."
 free sorted
 for each prefix in ["pri", "prin", "print"]:
     set typed to the string form of prefix

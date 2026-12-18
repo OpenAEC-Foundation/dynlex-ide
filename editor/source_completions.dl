@@ -72,8 +72,9 @@ to get [UI source completion items from] {a pointer to JSON value:result} [autom
         set item to the JSON value at index index in array
         set offer to (automatic = false) or (UI completion item saves typing after prefix)
         if (field and automatic) and (prefix = ""):
-            set key to the UI completion sort key of item automatically automatic
-            set offer to (key starts with "2_") or (key starts with "3_")
+            # At an empty stop the entire expression grammar is legal.
+            # Offer variables immediately and expand the search after input.
+            set offer to (item has JSON member named "kind") and ((the JSON number named "kind" in item) = 6)
         if offer:
             # A large set of next words describes an open expression, not a
             # short choice between continuations of the accepted pattern.

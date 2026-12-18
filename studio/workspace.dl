@@ -34,6 +34,7 @@ document DynLex IDE using no UI appearance:
                     command menu "Help menu" titled "Help" using IDE menu appearance:
                         command link "Keyboard shortcuts" titled "Keyboard shortcuts" with icon "keys" to "action:studio-shortcuts" using IDE command appearance
                         command link "Language reference" titled "Language reference" with icon "docs" to "/wiki/index.html" using IDE command appearance
+                        command link "Discord community" titled "Ask on Discord ↗" with icon "link" to "https://dynlex.com/discord" using IDE command appearance
                     icon link "Toolbar Save" titled "Save source (Ctrl+S)" with icon "save" to "action:save-source" using IDE command appearance
             view group "Studio appearance notice" using no UI appearance:
                 paragraph "Studio appearance error" containing "An error occurred. Check the log." using IDE signal appearance

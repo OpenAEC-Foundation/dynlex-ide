@@ -125,7 +125,50 @@ require condition ((tools's choices' visible) and (tools's query's queued = fals
 queue UI input of kind 3 key 258 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
 process UI input in (the address of view)
 require condition (value's text = "print ") reporting "Cached Tab used the previous prefix's edit range."
-queue UI input of kind 3 key 256 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
+commit UI text (the string form of "fer") selecting 3 through 3 in (the address of view)
+update UI source tools in workspace
+request UI source completions in tools automatically true matching "fer"
+set query to tools's query
+set edit to a JSON object containing [JSON child "range" is (an LSP range from line 0 and character 0 to line 0 and character 3), JSON text "newText" is "ferry $1 across $2$0"]
+set action to a JSON object containing [JSON text "command" is "editor.action.triggerSuggest"]
+set item to a JSON object containing [JSON text "label" is "ferry {} across {}", JSON number "insertTextFormat" is 2.0, JSON child "textEdit" is edit, JSON child "command" is action]
+free query's result
+set query's result to a JSON array containing [item]
+set query's queued to false
+set query's ready to true
+update UI source tools in workspace
+ignore update UI view (the address of view)
+queue UI input of kind 3 key 258 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
+process UI input in (the address of view)
+require condition ((value's text = "ferry  across ") and (view's selection's caret = 6)) reporting "Tab must insert the template and visit the first field."
+require condition ((tools's mode = 1) and (tools's position = 6)) reporting "The first field did not ask for suggestions."
+set query to tools's query
+set edit to a JSON object containing [JSON child "range" is (an LSP range from line 0 and character 6 to line 0 and character 6), JSON text "newText" is "boats"]
+set item to a JSON object containing [JSON text "label" is "boats", JSON number "kind" is 6.0, JSON text "sortText" is "2_boats", JSON child "textEdit" is edit]
+free query's result
+set query's result to a JSON array containing [item]
+set query's queued to false
+set query's ready to true
+update UI source tools in workspace
+ignore update UI view (the address of view)
+queue UI input of kind 3 key 258 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
+process UI input in (the address of view)
+require condition (value's text = "ferry boats across ") reporting "Field completion destroyed the template suffix."
+queue UI input of kind 3 key 258 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
+process UI input in (the address of view)
+require condition ((view's selection's caret = 19) and (tools's position = 19)) reporting "Tab did not follow the expanded first field."
+queue UI input of kind 3 key 258 at 0.0 0.0 with modifiers 1 containing "" in (the address of view)
+process UI input in (the address of view)
+require condition ((view's selection's anchor = 6) and (view's selection's caret = 11)) reporting "Shift+Tab did not select the previous field."
+queue UI input of kind 4 key 0 at 0.0 0.0 with modifiers 0 containing "3" in (the address of view)
+ignore update UI view (the address of view)
+update UI source tools in workspace
+queue UI input of kind 3 key 258 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
+process UI input in (the address of view)
+require condition ((value's text = "ferry 3 across ") and (view's selection's caret = 15)) reporting "Replacing a field did not shrink the next stop."
+queue UI input of kind 3 key 258 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
+process UI input in (the address of view)
+require condition ((tools's snippet's count = 0) and (view's selection's caret = 15)) reporting "The final stop did not restore ordinary Tab handling."
 queue UI input of kind 4 key 0 at 0.0 0.0 with modifiers 0 containing "x" in (the address of view)
 queue UI input of kind 7 key 0 at 0.0 0.0 with modifiers 0 containing "" in (the address of view)
 ignore update UI view (the address of view)

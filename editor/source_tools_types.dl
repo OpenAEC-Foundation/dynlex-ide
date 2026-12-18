@@ -1,6 +1,7 @@
 import ../../dynlex-ui/ui/overlays.dl
 import source_queries.dl
 import source_predictions.dl
+import source_snippets.dl
 import source_navigation_types.dl
 import source_hover_types.dl
 import ../../dynlex-ui/ui/choice_popovers.dl
@@ -26,6 +27,7 @@ class:
         choices as UI choice popover
         automatic as a boolean
         completion prefix as a string
+        snippet as UI snippet
         history as UI typing history
         prediction as a string
         ghost as a string
@@ -97,6 +99,7 @@ to [free UI source tools] {a pointer to UI source tools:tools}:
         detach UI overlay (tools's overlay) in (tools's view)
     cancel UI source navigation (the address of (tools's navigation))
     release UI choices in (the address of (tools's choices))
+    clear UI snippet (the address of (tools's snippet))
     free tools's cached items
     free tools's items
     destroy the value at tools

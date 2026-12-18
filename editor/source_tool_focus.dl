@@ -14,6 +14,7 @@ to get [focus UI source tools] {a pointer to UI source tools:tools}:
     set workspace to tools's workspace as a pointer to UI source workspace
     set view to tools's view
     if (workspace's client's phase = 8) or (view's active = false):
+        clear UI snippet (the address of (tools's snippet))
         dismiss UI source tools tools
         set tools's edited to false
         set tools's composed to false
@@ -36,6 +37,7 @@ to get [focus UI source tools] {a pointer to UI source tools:tools}:
                         edit UI source document (editor's document) to (value's text) at (view's seconds) seconds
                     remember the UI source location of editor in view
                     if (tools's node != editor's node) or (tools's document != editor's document):
+                        clear UI snippet (the address of (tools's snippet))
                         dismiss UI source tools tools
                         set tools's edited to false
                         set tools's composed to false
@@ -44,12 +46,14 @@ to get [focus UI source tools] {a pointer to UI source tools:tools}:
                             set tools's edited to false
                         else if value's undo's after != value's text:
                             set tools's edited to false
+                    track UI snippet (the address of (tools's snippet)) from (tools's source) to (value's text) in view
                     set tools's node to editor's node
                     set tools's document to editor's document
                     set tools's source to value's text
                     return true
         set editor to editor's next
     dismiss UI source tools tools
+    clear UI snippet (the address of (tools's snippet))
     set tools's node to @intrinsic("construct", UI reference)
     set tools's document to @intrinsic("construct", a pointer to UI source document)
     set tools's source to ""

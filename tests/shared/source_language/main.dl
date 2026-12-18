@@ -13,6 +13,10 @@ set response to a new JSON-RPC null
 set work to the UI language reply response at step 1 in client
 free response
 require condition (work's step = 2) reporting "The language service was not initialized."
+set params to the JSON member named "params" in (the JSON member named "message" in (work's payload))
+set capabilities to the JSON member named "textDocument" in (the JSON member named "capabilities" in params)
+set completion to the JSON member named "completionItem" in (the JSON member named "completion" in capabilities)
+require condition (the JSON boolean named "snippetSupport" in completion) reporting "Studio did not request snippet edits."
 free work's payload
 set response to a JSON array containing [a JSON object containing [JSON number "id" is 2, JSON child "result" is (a JSON object containing [JSON child "capabilities" is (a JSON object containing [JSON child "semanticTokensProvider" is (a JSON object containing [JSON child "legend" is (a JSON object containing [JSON child "tokenTypes" is (a JSON array containing [a new JSON-RPC text for "string"]), JSON child "tokenModifiers" is (a new JSON-RPC array)])])])])]]
 set work to the UI language reply response at step 2 in client

@@ -78,6 +78,7 @@ to get [read UI source tools] {a pointer:context} [in] {a pointer to UI view:vie
         return true
     set editable to (tools's document's writable) and (the UI element (tools's node) accepts edits in (view's instance))
     if editable = false:
+        clear UI snippet (the address of (tools's snippet))
         if tools's mode = 1:
             dismiss UI source tools tools
         set tools's edited to false
@@ -91,6 +92,22 @@ to get [read UI source tools] {a pointer:context} [in] {a pointer to UI view:vie
             request UI source completions in tools automatically false matching ""
             return true
         return false
+    if tools's snippet's count > 0:
+        set backwards to view's modifiers = 1
+        if (view's key press = 258) and (backwards or ((view's modifiers = 0) and ((tools's mode != 1) or (tools's choices' rows = 0)))):
+            dismiss UI source tools tools
+            set tools's edited to false
+            move UI snippet (the address of (tools's snippet)) backwards backwards in view
+            if (tools's snippet's count > 0) and (view's selection's caret = view's selection's anchor):
+                request UI source completions in tools automatically true matching ""
+            return true
+        if (view's key press = 256) and ((tools's mode != 1) or (tools's choices' rows = 0)):
+            clear UI snippet (the address of (tools's snippet))
+            dismiss UI source tools tools
+            set tools's edited to false
+            return true
+        if (view's key press = 257) and ((tools's mode != 1) or (tools's accepts enter = false)):
+            clear UI snippet (the address of (tools's snippet))
     if (view's input kind = 4) or (view's input kind = 13):
         set inserted to the string form of ""
         if view's input kind = 4:

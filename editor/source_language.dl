@@ -161,6 +161,8 @@ to [receive UI language diagnostics] {a pointer to JSON value:response} [in] {a 
 to get [advance UI language reply] {a pointer to JSON value:response} [at step] {integer:step} [in] {a pointer to UI language client:client}:
     if step = 1:
         set capabilities to the default LSP client capabilities
+        set item to a JSON object containing [JSON flag "snippetSupport" is true]
+        set JSON member (JSON child "completion" is (a JSON object containing [JSON child "completionItem" is item])) in (the JSON member named "textDocument" in capabilities)
         parse (client's profiles) as JSON and set parsed to it
         set options to a JSON object containing [JSON child "dynlex" is (a JSON object containing [JSON child "analysisProfiles" is (the value of parsed)])]
         set parameters to the LSP initialization parameters rooted at (client's root) with capabilities and initialization options options

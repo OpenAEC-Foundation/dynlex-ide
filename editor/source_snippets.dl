@@ -1,0 +1,85 @@
+import source_edits.dl
+import ../../dynlex-ui/ui/text_input.dl
+
+class:
+    patterns: UI snippet field
+    members:
+        start as an integer
+        end as an integer
+
+class:
+    patterns: UI snippet
+    members:
+        fields as a pointer to UI snippet field
+        count as an integer
+        current as an integer
+
+to [clear UI snippet] {a pointer to UI snippet:snippet}:
+    if snippet's count > 0:
+        deallocate snippet's fields
+        set snippet's fields to @intrinsic("construct", a pointer to UI snippet field)
+        set snippet's count and snippet's current to 0
+
+to get [UI completion has fields] {a pointer to JSON value:item}:
+    return (item has JSON member named "insertTextFormat") and ((the JSON number named "insertTextFormat" in item) = 2.0)
+
+# DynLex sends ordered, empty tab stops followed by the final $0.
+# Render into a separate buffer so undo and the language service only see code.
+to get [expand UI template] {string:raw} [tracking] {a pointer to UI snippet:snippet}:
+    clear UI snippet snippet
+    set snippet's fields to storage for (raw's length) slots initialized with (a new UI snippet field)
+    set output to a new string buffer containing (raw's length) bytes
+    set index and written to 0
+    loop while index < raw's length:
+        set code to (the character at index in raw) as an integer
+        if code = 36:
+            increment index
+            set number to ((the character at index in raw) as an integer) - 48
+            require condition ((number = (snippet's count + 1)) or (number = 0)) reporting "Unordered DynLex tab stop"
+            store (@intrinsic("construct", UI snippet field, written, written)) into (snippet's fields) at (snippet's count)
+            increment snippet's count
+        else:
+            if code = 92:
+                increment index
+            store (the character at index in raw) into (the data of output) at written
+            increment written
+        increment index
+    return the substring of output from 0 spanning written bytes
+
+to [shift UI snippet] {a pointer to UI snippet:snippet} [from field] {integer:first} [by] {integer:delta}:
+    loop index from first to (snippet's count):
+        set field to snippet's fields + index
+        add delta to field's start
+        add delta to field's end
+
+# An edit may change the active field only. Mouse navigation, undoing the
+# insertion, or changing the surrounding literal text ends the session.
+to [track UI snippet] {a pointer to UI snippet:snippet} [from] {string:before} [to] {string:after} [in] {a pointer to UI view:view}:
+    if snippet's count = 0: return nothing
+    set field to snippet's fields + (snippet's current)
+    if before != after:
+        set delta to after's length - before's length
+        set tail to before's length - field's end
+        if (field's end + delta < field's start) or ((after starts with (the substring of before from 0 spanning (field's start) bytes)) = false):
+            clear UI snippet snippet
+            return nothing
+        if (after ends with (the substring of before from (field's end) spanning tail bytes)) = false:
+            clear UI snippet snippet
+            return nothing
+        add delta to field's end
+        shift UI snippet snippet from field (snippet's current + 1) by delta
+    if ((field's start <= view's selection's caret <= field's end) and (field's start <= view's selection's anchor <= field's end)) = false:
+        clear UI snippet snippet
+
+to [move UI snippet] {a pointer to UI snippet:snippet} [backwards] {boolean:backwards} [in] {a pointer to UI view:view}:
+    if backwards:
+        if snippet's current > 0: decrement snippet's current
+    else:
+        increment snippet's current
+    set field to snippet's fields + (snippet's current)
+    set view's selection's anchor to field's start
+    set view's selection's caret to field's end
+    set view's selection's vertical to false
+    set view's reveal caret and view's damaged to true
+    if snippet's current = (snippet's count - 1):
+        clear UI snippet snippet

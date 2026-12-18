@@ -71,6 +71,14 @@ free item
 require condition ((change's succeeded) and (change's text = "B😀 print ")) reporting "Completion did not apply its insert/replace range and additional edits together."
 require condition (document's source = "A😀 pr") reporting "Preparing a completion changed the document."
 
+set item to a JSON object containing [JSON text "label" is "price {} in €", JSON number "insertTextFormat" is 2.0, JSON text "insertText" is "price $1 in €$0"]
+set change to the UI source completion change for item at byte 8 in document
+free item
+require condition ((change's text = "A😀 price  in €") and (change's caret = 12)) reporting "A Unicode snippet used protocol columns instead of source bytes."
+set item to a JSON object containing [JSON text "label" is "pre {}", JSON number "insertTextFormat" is 2.0, JSON text "insertText" is "pre $1$0"]
+require condition ((UI completion item saves typing after "pr") = false) reporting "Tab stop markup counted as saved keystrokes."
+free item
+
 set edit to a JSON object containing [JSON child "range" is (an LSP range from line 1 and character 4 to line 1 and character 6), JSON text "newText" is "print "]
 set additional to a JSON object containing [JSON child "range" is (an LSP range from line 0 and character 0 to line 0 and character 8), JSON text "newText" is "context"]
 set item to a JSON object containing [JSON text "label" is "print", JSON child "textEdit" is edit, JSON child "additionalTextEdits" is (a JSON array containing [additional])]

@@ -82,6 +82,20 @@ you chose a row with the arrow keys or opened the full list with Ctrl+Space
 or Cmd+Space. Escape dismisses the list so Tab can indent. After an edit
 such as completing `print`, the editor offers direct next words such as `line`.
 
+At the end of a line, type `loo` and choose `loop {} times`. Studio inserts
+the section opener and places the caret in the empty count field. Type a
+number or pick an in-scope variable using Tab or the mouse. Tab moves to
+the next field when the menu is closed, and the final Tab leaves the caret
+after the template. Shift+Tab selects the preceding field. Escape closes
+an open list and another Escape ends field navigation. The braces are
+labels only. The buffer, undo history and language service see DynLex code.
+
+The server walks visible pattern definitions, including imported and
+user-defined patterns. Studio requests LSP snippet edits and handles the
+ordered empty tab stops emitted by DynLex. Manual completion remains
+available inside fields. A template's savings exclude the tab stop markup
+and account for moving through the fields.
+
 The predictor counts lowercase first words by initial. The corpus contributes
 five votes split by usage, with only the most frequent word stored per initial.
 Each local occurrence adds one vote. The editor samples up to 4 KiB before the

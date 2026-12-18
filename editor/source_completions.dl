@@ -1,4 +1,4 @@
-import source_edits.dl
+import source_snippets.dl
 import lib/text.dl
 
 to get [UI source text] {string:left} [precedes] {string:right}:
@@ -31,6 +31,17 @@ to get [UI completion] {a pointer to JSON value:item} [saves typing after] {stri
     # Tab costs one key. Ignore padding and skip one whole Unicode character.
     # No need to count the rest of the suggestion.
     set text to (the UI completion insertion for item) trimmed
+    if UI completion has fields item:
+        set fields to a new UI snippet
+        set text to (expand UI template (the UI completion insertion for item) tracking (the address of fields)) trimmed
+        set cost to fields's count
+        clear UI snippet (the address of fields)
+        if (text starts with prefix) = false: return false
+        set index to prefix's length
+        loop while (index < text's length) and (cost > 0):
+            set index to (the UTF8 character at index in text)'s next
+            decrement cost
+        return index < text's length
     if (text's length <= prefix's length) or ((text starts with prefix) = false):
         return false
     set first to the UTF8 character at (prefix's length) in text
@@ -45,6 +56,9 @@ to get [UI completion] {a pointer to JSON value:item} [saves typing after] {stri
     return (65 <= code <= 90) or (97 <= code <= 122)
 
 to get [UI source completion items from] {a pointer to JSON value:result} [automatically] {boolean:automatic} [matching] {string:prefix}:
+    return UI source completion items from result automatically automatic matching prefix in field false
+
+to get [UI source completion items from] {a pointer to JSON value:result} [automatically] {boolean:automatic} [matching] {string:prefix} [in field] {boolean:field}:
     if result's kind = the JSON null kind:
         return a new JSON-RPC array
     set array to result
@@ -56,10 +70,14 @@ to get [UI source completion items from] {a pointer to JSON value:result} [autom
     set index to 0
     loop while index < array's length:
         set item to the JSON value at index index in array
-        if (automatic = false) or (UI completion item saves typing after prefix):
+        set offer to (automatic = false) or (UI completion item saves typing after prefix)
+        if (field and automatic) and (prefix = ""):
+            set key to the UI completion sort key of item automatically automatic
+            set offer to (key starts with "2_") or (key starts with "3_")
+        if offer:
             # A large set of next words describes an open expression, not a
             # short choice between continuations of the accepted pattern.
-            if (automatic and (prefix = "")) and (items's length = 3):
+            if ((field = false) and (automatic and (prefix = ""))) and (items's length = 3):
                 free items
                 return a new JSON-RPC array
             set key to the UI completion sort key of item automatically automatic
@@ -96,6 +114,12 @@ to get [the UI source word before byte] {integer:caret} [in] {string:source}:
     return start
 
 to get [the UI source completion change for] {a pointer to JSON value:item} [at byte] {integer:caret} [in] {a pointer to UI source document:document}:
+    set snippet to a new UI snippet
+    set result to the UI source completion change for item at byte caret in document tracking (the address of snippet)
+    clear UI snippet (the address of snippet)
+    return result
+
+to get [the UI source completion change for] {a pointer to JSON value:item} [at byte] {integer:caret} [in] {a pointer to UI source document:document} [tracking] {a pointer to UI snippet:snippet}:
     set edits to a new JSON-RPC array
     if item has JSON member named "textEdit":
         set edit to the JSON member named "textEdit" in item
@@ -108,6 +132,9 @@ to get [the UI source completion change for] {a pointer to JSON value:item} [at 
         set start to the UI analysis position for source byte (the UI source word before byte caret in (document's source)) in document
         set end to the UI analysis position for source byte caret in document
         add (a JSON object containing [JSON child "range" is (a JSON object containing [JSON child "start" is start, JSON child "end" is end]), JSON text "newText" is text]) to the JSON array edits
+    if UI completion has fields item:
+        set expanded to expand UI template (the UI completion insertion for item) tracking snippet
+        set JSON member (JSON text "newText" is expanded) in (the JSON value at index 0 in edits)
     if item has JSON member named "additionalTextEdits":
         set additional to the JSON member named "additionalTextEdits" in item
         set index to 0
@@ -115,5 +142,9 @@ to get [the UI source completion change for] {a pointer to JSON value:item} [at 
             add (a copy of JSON-RPC node (the JSON value at index index in additional)) to the JSON array edits
             increment index
     set change to a UI source change for document applying edits with caret caret
+    if (snippet's count > 0) and (change's succeeded):
+        set last to snippet's fields + (snippet's count - 1)
+        shift UI snippet snippet from field 0 by (change's caret - last's start)
+        set change's caret to snippet's fields' start
     free edits
     return change

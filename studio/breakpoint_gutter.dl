@@ -39,6 +39,7 @@ to [paint Studio breakpoint gutter] {a pointer:context} [on] {UI frame:frame}:
     set state to context as a pointer to website state
     if (state's route != "/ide/index.html") or (the website editor uses shaders in state):
         return nothing
+    paint Studio loop history in state on frame
     set view to frame's view
     set editor to the website source editor in state
     set layout to the UI layout for element (editor's node) in view

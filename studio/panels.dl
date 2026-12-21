@@ -84,6 +84,14 @@ document Studio files panel using no UI appearance:
 document Studio debug panel using no UI appearance:
     region "Studio debugger" using IDE panel content appearance:
         paragraph "Debug inspector status" containing "Start debugging to inspect your program." using IDE signal appearance
+        view group "Debug history" using no UI appearance:
+            region "Loop history" using no UI appearance:
+                paragraph "Debug iteration" containing "" using IDE panel heading appearance
+                view group "Debug plot" using no UI appearance:
+                    region "Sample history" using no UI appearance:
+                        paragraph "Debug series" containing "" using IDE signal appearance
+                        paragraph "Debug chart" containing "" using IDE chart appearance
+                        paragraph "Debug plot hint" containing "Select a number below to plot it." using IDE signal appearance
         paragraph "Call stack" using IDE panel heading appearance
         read only text surface "Debug stack" containing "" using IDE debug data appearance
         paragraph "Variables" using IDE panel heading appearance

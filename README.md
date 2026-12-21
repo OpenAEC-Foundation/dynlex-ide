@@ -42,6 +42,10 @@ changing the project or leaving Studio stops the current debug session.
 Stepping opens unvisited project and library files automatically; library source
 stays read-only.
 
+Inside loops, the inspector shows iteration numbers. Click a numeric variable
+to plot its recent values across pauses. See [the editor guide](docs/editor.md)
+to customize descriptions and plots with a project `debug-view.dl`.
+
 Browser debugging requires JavaScript Promise Integration for WebAssembly
 (`WebAssembly.Suspending` and `WebAssembly.promising`). Use a current browser
 with those APIs enabled. Shader programs use the shader preview controls.

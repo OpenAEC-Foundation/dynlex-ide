@@ -1,0 +1,82 @@
+import configuration.dl
+import ../../dynlex-ui/ui/shapes.dl
+import ../../dynlex-ui/ui/clipping.dl
+import ../../dynlex-ui/ui/layout_lookup.dl
+
+# The series belongs to the selected frame's snapshot, never to the overlay.
+to [hide Studio loop history in] {a pointer to website state:state}:
+    set state's studio debug's series to 0 as a pointer to JSON value
+    set the value of "Debug history" in (state's view's instance) to -1
+
+to [show Studio loop history for] {a pointer to JSON value:frame} [in] {a pointer to website state:state}:
+    hide Studio loop history in state
+    set loops to the JSON member named "loops" in frame
+    if loops's length = 0:
+        return nothing
+    set instance to state's view's instance
+    set session to the address of (state's studio debug)
+    set heading to the string form of ""
+    loop index from 0 to loops's length:
+        set entry to the JSON value at index index in loops
+        set line to (the JSON number named "line" in entry) as an integer
+        set iteration to (the JSON number named "iteration" in entry) as a 64 bit integer
+        if index > 0:
+            set heading to heading + "\n"
+        set heading to formatted "{heading}Loop at line {line} · iteration {iteration}"
+    set the value of "Debug history" in instance to 0
+    set the text of "Debug iteration" in instance to heading
+    set variables to the JSON member named "variables" in frame
+    set selected to 0 as a pointer to JSON value
+    loop index from 0 to variables's length:
+        set variable to the JSON value at index index in variables
+        if (the JSON member named "samples" in variable)'s length > 0:
+            if (selected = (0 as a pointer to JSON value)) or ((the JSON text named "name" in variable) = session's plotted name):
+                set selected to variable
+    if selected = (0 as a pointer to JSON value):
+        set the value of "Debug plot" in instance to -1
+        return nothing
+    set series to the JSON member named "samples" in selected
+    set session's series to series
+    set name to the JSON text named "name" in selected
+    set label to the compact JSON form of (the JSON value at index 0 in series)
+    if series's length > 1:
+        set last to the compact JSON form of (the JSON value at index (series's length - 1) in series)
+        set label to formatted "{label} → {last}"
+    set the text of "Debug series" in instance to formatted "{name}   {label}"
+    set the value of "Debug plot" in instance to 0
+
+to [paint Studio loop history in] {a pointer to website state:state} [on] {UI frame:frame}:
+    set series to state's studio debug's series
+    if series = (0 as a pointer to JSON value):
+        return nothing
+    set view to frame's view
+    set chart to the UI layout labeled "Debug chart" in (view's layout)
+    if chart's paint generation != view's paint count:
+        return nothing
+    set box to chart's painted bounds
+    set ink to chart's appearance's foreground
+    set saved to a UI clip restricted to (chart's hit bounds) in view on frame
+    set low to the JSON number at index 0 in series
+    set high to low
+    loop index from 1 to series's length:
+        set sample to the JSON number at index index in series
+        if sample < low:
+            set low to sample
+        if sample > high:
+            set high to sample
+    set previous to a UI point at 0.0 and 0.0
+    loop index from 0 to series's length:
+        set x to box's x + 7.0
+        if series's length > 1:
+            set progress to (index as a floating-point number) / ((series's length - 1) as a floating-point number)
+            set x to x + ((box's width - 14.0) * progress)
+        set y to box's y + (box's height / 2.0)
+        if high > low:
+            set fraction to (high - (the JSON number at index index in series)) / (high - low)
+            set y to box's y + 7.0 + (box's height - 14.0) * (fraction as a floating-point number)
+        set point to a UI point at x and y
+        if index > 0:
+            draw a UI stroke from previous to point with width 2.0 from ink to ink on frame
+        draw a UI disc at point with radius (4.0 if index = (series's length - 1), else 2.5) from ink to ink opacity 255 on frame
+        set previous to point
+    restore UI clip saved in view on frame

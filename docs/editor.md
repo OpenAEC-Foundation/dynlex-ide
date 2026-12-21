@@ -15,9 +15,29 @@ on an editable source, or use F9. Start debugging with F5. The red markers and
 the debugger panel reflect the same breakpoints.
 
 While paused, hover over a variable or open Variables to read its live value
-and type, for example `x = 3 as a 32-bit integer`. Both views use the compiler’s
-type descriptions. Select a call in the stack to inspect its variables.
+and type, for example `x = 3 as a 32-bit integer`. Both views use the
+same DynLex debug view. Select a call in the stack to inspect its variables.
 Click `+` to inspect members, array elements or a pointer’s target.
+
+Set a breakpoint inside a loop and press F5 repeatedly to see how values
+change. The inspector shows the line and iteration of each enclosing loop.
+Click a numeric variable to plot up to 16 sampled iterations. Stepping
+within one iteration updates the last point. The series starts over when
+the inner loop restarts.
+
+To customize the display, add `debug-view.dl` to the project root and
+import `lib/debug.dl` there. The standard view is precompiled. The debugger
+builds the project view separately and runs it over a copy of the paused
+values. An example that displays a counter as a number of items follows.
+
+```dynlex
+import lib/debug.dl
+
+for each debug value item:
+    if (item's name = "count") and (item's kind = "integer"):
+        set item's description to the string form of "an item count"
+    set item's plot to item's samples's length > 0
+```
 
 Output has independent line numbers and a draggable scrollbar. New lines follow
 the end of the log until you scroll up. Scroll to the bottom to resume following.

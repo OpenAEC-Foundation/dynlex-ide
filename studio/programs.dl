@@ -101,6 +101,7 @@ to [compile website program] {integer:index} [from source] {string:source} [usin
     ]
     if description's pausable and (target = "cpu"):
         set JSON member (JSON flag "debugged" is true) in payload
+        set JSON member (JSON flag "resumeAtEntry" is (program's resume at entry)) in payload
     request "compiler" containing payload for purpose 6 indexed index in state
     set program's request to state's requests' id
 

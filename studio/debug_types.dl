@@ -9,6 +9,8 @@ class:
         active as a boolean
         invocation as an integer
         selected frame as an integer
+        plotted name as a string
+        series as a pointer to JSON value
         query as an integer
         source query as a pointer to UI source query
         source generation as an integer

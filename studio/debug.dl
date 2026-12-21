@@ -5,6 +5,7 @@ to [send Studio debug command] {string:command} [in] {a pointer to website state
     set session to the address of (state's studio debug)
     send website program command command for 2 in state
     if command != "pause":
+        hide Studio loop history in state
         clear pending Studio debug source in state
         if session's query != 0:
             ignore cancel website request (session's query) in state

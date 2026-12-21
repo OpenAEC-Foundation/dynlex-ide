@@ -1,7 +1,6 @@
 import source_hover_content.dl
 
-# The compiler supplies the description for each concrete type, including
-# class patterns and the element types of arrays and pointers.
+# The DynLex view supplies the same display for the inspector and hover.
 to get [the UI debug description of] {a pointer to JSON value:variable}:
     set name to the JSON text named "name" in variable
     set kind to the JSON text named "type" in variable

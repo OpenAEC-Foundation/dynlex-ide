@@ -188,6 +188,11 @@ appearance IDE variables appearance:
     use IDE debug data appearance
     height is 192
 
+appearance IDE chart appearance:
+    height is 58
+    background is palette color "Editor background"
+    text is palette color "Studio accent"
+
 appearance IDE breakpoints appearance:
     use IDE debug data appearance
     height is 64

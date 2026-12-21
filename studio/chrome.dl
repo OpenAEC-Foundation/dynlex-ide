@@ -71,7 +71,7 @@ to [present Studio chrome in] {a pointer to website state:state}:
     set the text of "Debug inspector status" in instance to hint
     present Studio command aliases (the Studio command aliases) within (the control labeled "Studio" in instance) in state
     present Studio command aliases (the Studio source command aliases) within (the Studio execution toolbar in state) in state
-    set UI value of (the Studio execution control labeled "Studio debug action" in state) in instance to (-1 if shader, else 0)
+    set UI value of (the Studio execution control labeled "Studio debug action" in state) in instance to ((-1) if shader, else 0)
     set UI control (the Studio execution control labeled "Execution pause" in state) enabled (active and (ready and (paused = false))) in instance
     set UI control (the Studio execution control labeled "Execution resume" in state) enabled (active and (ready and paused)) in instance
 

@@ -26,7 +26,10 @@ within one iteration updates the last point. A running total declared before
 both loops keeps its history across outer iterations. The inner loop's index
 starts a fresh series each time that loop restarts.
 
-The grid spans the sampled range. Hover anywhere on the graph to place
+The vertical axis shows the sampled values. The horizontal axis labels the
+actual loop iterations in pause order. For nested loops, `2/1` means the
+second outer iteration and the first inner iteration. Crowded labels are
+skipped without dropping points. Hover anywhere on the graph to place
 crosshairs on the nearest point by horizontal position and see its value
 and loop iterations. Click or tap to pin the reading. Select another point
 to change it, or click away to clear it. Resuming also clears the pin.

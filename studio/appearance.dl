@@ -189,7 +189,8 @@ appearance IDE variables appearance:
     height is 192
 
 appearance IDE chart appearance:
-    height is 88
+    height is 112
+    font size is 12
     background is palette color "Editor background"
     text is palette color "Studio accent"
 

@@ -12,6 +12,7 @@ class:
         plotted name as a string
         series as a pointer to JSON value
         sample loops as a pointer to JSON value
+        plot bounds as UI bounds
         inspected sample as an integer
         sample pinned as a boolean
         query as an integer

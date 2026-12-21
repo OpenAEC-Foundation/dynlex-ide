@@ -132,11 +132,11 @@ to [paint Studio loop history in] {a pointer to website state:state} [on] {UI fr
             set high to sample
     set step to box's width / (series's length as a floating-point number)
     set width to the minimum of 46.0 and (step * 0.68)
-    set bottom to box's y + box's height - 8.0
+    set bottom to (box's y + box's height) - 8.0
     set height to box's height - 16.0
     set baseline to bottom - (height * (the Studio chart height for 0.0 between low and high))
     set left to a UI point at (box's x + 3.0) and baseline
-    set right to a UI point at (box's x + box's width - 3.0) and baseline
+    set right to a UI point at ((box's x + box's width) - 3.0) and baseline
     draw a UI stroke from left to right with width 1.0 opacity 105 from ink to ink on frame
     set previous to left
     loop index from 0 to series's length:

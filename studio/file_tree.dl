@@ -1,6 +1,13 @@
 import ../editor/source_workspace.dl
 import lib/sort.dl
 
+class:
+    patterns:
+        Studio project details
+    members:
+        title as a string
+        description as a string
+        edited as a boolean
 
 class:
     patterns:
@@ -20,6 +27,7 @@ class:
         generation as an integer
         deletion as a pointer to UI source document
         storage keys as a string array of 2 items
+        details as Studio project details array of 2 items
         saved revisions as an integer array of 2 items
         opened as a boolean
 

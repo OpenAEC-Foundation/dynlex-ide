@@ -4,12 +4,26 @@ import file_prompt.dl
 import programs.dl
 import ../editor/source_project_files.dl
 
+to get [the current Studio project details in] {a pointer to website state:state}:
+    set mode to the value of "IDE modes" in (state's view's instance)
+    return state's studio files' details + mode
+
+to [notice Studio project details] {a pointer to UI instance:instance}:
+    set state to the website state in instance
+    set details to the current Studio project details in state
+    set details's title to (the UI value for (the control labeled "Studio project title" in instance) in instance)'s text
+    set details's description to (the UI value for (the control labeled "Studio project description" in instance) in instance)'s text
+    set details's edited to true
+
 to [display Studio files in] {a pointer to website state:state}:
     set browser to the address of (state's studio files)
     set editor to the website source editor in state
     set project to editor's document's project
     set instance to state's view's instance
     if ((browser's editor != editor) or (browser's document != editor's document)) or (browser's generation != project's file generation):
+        set details to the current Studio project details in state
+        set the text of "Studio project title" in instance to (details's title)
+        set the text of "Studio project description" in instance to (details's description)
         set changed to browser's document != editor's document
         set browser's editor to editor
         set browser's document to editor's document

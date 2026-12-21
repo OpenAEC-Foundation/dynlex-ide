@@ -35,6 +35,10 @@ document Studio output panel using no UI appearance:
 
 document Studio files panel using no UI appearance:
     region "Studio project" using IDE panel content appearance:
+        paragraph "Project title" using IDE panel heading appearance
+        text field "Studio project title" containing "" using IDE field appearance
+        paragraph "Description (optional)" using IDE signal appearance
+        text field "Studio project description" containing "" using IDE field appearance
         region "Explorer commands" using IDE toolbar appearance:
             paragraph "Workspace" using IDE console title appearance
             icon link "Explorer New" titled "New file" with icon "new-file" to "action:prompt-new-studio-file" using IDE command appearance

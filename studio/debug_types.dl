@@ -11,6 +11,9 @@ class:
         selected frame as an integer
         plotted name as a string
         series as a pointer to JSON value
+        sample loops as a pointer to JSON value
+        inspected sample as an integer
+        sample pinned as a boolean
         query as an integer
         source query as a pointer to UI source query
         source generation as an integer

@@ -30,6 +30,8 @@ to get [read Studio debugger] {a pointer:context} [in] {a pointer to UI view:vie
         return true
     if (state's programs + 2)'s paused = false:
         return false
+    if read Studio sample inspection in state:
+        return true
     set row to the clicked Studio debug row of "Debug stack" in view
     if row >= 0:
         if row < session's snapshot's length:

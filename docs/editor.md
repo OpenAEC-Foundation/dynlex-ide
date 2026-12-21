@@ -26,6 +26,11 @@ within one iteration updates the last point. A running total declared before
 both loops keeps its history across outer iterations. The inner loop's index
 starts a fresh series each time that loop restarts.
 
+Bars extend from zero and the line connects sampled values. Hover over a
+column to see the value and the loop iterations at that pause. Click or tap
+a bar to pin the reading. Select another bar to change it, or click away to
+clear it. Resuming the program also clears the pin.
+
 To customize the display, add `debug-view.dl` to the project root and
 import `lib/debug.dl` there. The standard view is precompiled. The debugger
 builds the project view separately and runs it over a copy of the paused

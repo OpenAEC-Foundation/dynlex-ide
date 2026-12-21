@@ -2,10 +2,14 @@ import configuration.dl
 import ../../dynlex-ui/ui/shapes.dl
 import ../../dynlex-ui/ui/clipping.dl
 import ../../dynlex-ui/ui/layout_lookup.dl
+import ../../dynlex-ui/ui/invalidation.dl
 
 # The series belongs to the selected frame's snapshot, never to the overlay.
 to [hide Studio loop history in] {a pointer to website state:state}:
     set state's studio debug's series to 0 as a pointer to JSON value
+    set state's studio debug's sample loops to 0 as a pointer to JSON value
+    set state's studio debug's inspected sample to -1
+    set state's studio debug's sample pinned to false
     set the value of "Debug history" in (state's view's instance) to -1
 
 to [show Studio loop history for] {a pointer to JSON value:frame} [in] {a pointer to website state:state}:
@@ -37,6 +41,8 @@ to [show Studio loop history for] {a pointer to JSON value:frame} [in] {a pointe
         return nothing
     set series to the JSON member named "samples" in selected
     set session's series to series
+    set session's sample loops to the JSON member named "sampleLoops" in selected
+    inspect Studio sample -1 in state
     set name to the JSON text named "name" in selected
     set label to the compact JSON form of (the JSON value at index 0 in series)
     if series's length > 1:
@@ -45,8 +51,67 @@ to [show Studio loop history for] {a pointer to JSON value:frame} [in] {a pointe
     set the text of "Debug series" in instance to formatted "{name}   {label}"
     set the value of "Debug plot" in instance to 0
 
+to [inspect Studio sample] {integer:index} [in] {a pointer to website state:state}:
+    set session to the address of (state's studio debug)
+    set session's inspected sample to index
+    set text to the string form of "Hover or tap a bar for details.\nSelect a number below to plot it."
+    if index >= 0:
+        set value to the compact JSON form of (the JSON value at index index in (session's series))
+        set label to "Pinned" if session's sample pinned, else "Sample"
+        set text to formatted "{label} {index + 1} of {session's series's length} · {value}\n"
+        set loops to the JSON value at index index in (session's sample loops)
+        loop depth from 0 to loops's length:
+            set entry to the JSON value at index depth in loops
+            set line to (the JSON number named "line" in entry) as an integer
+            set iteration to (the JSON number named "iteration" in entry) as a 64 bit integer
+            if depth > 0:
+                set text to text + "   /   "
+            if loops's length = 1:
+                set text to formatted "{text}Line {line} · iteration {iteration}"
+            else:
+                set text to formatted "{text}Line {line} · #{iteration}"
+    set the text of "Debug plot hint" in (state's view's instance) to text
+
+# Hit the entire column, including the space above a short or zero bar.
+to get [the Studio sample at] {UI point:cursor} [in] {UI bounds:box} [with] {integer:count} [bars]:
+    set progress to (cursor's x - box's x) / box's width
+    return (progress * (count as a floating-point number)) as an integer
+
+to get [read Studio sample inspection in] {a pointer to website state:state}:
+    set session to the address of (state's studio debug)
+    if session's series = (0 as a pointer to JSON value):
+        return false
+    set view to state's view
+    set click to (view's input kind = 2) and (view's input code = 1)
+    if (click = false) and ((view's input kind != 1) or session's sample pinned):
+        return false
+    set chart to the UI layout labeled "Debug chart" in (view's layout)
+    set cursor to the UI cursor in view
+    set index to -1
+    if (chart's paint generation = view's paint count) and (view's popup = (0 as a pointer to UI layout)):
+        if cursor is inside (chart's hit bounds):
+            set index to the Studio sample at cursor in (chart's painted bounds) with (session's series's length) bars
+    if click:
+        if (index < 0) and (session's inspected sample < 0):
+            return false
+        set session's sample pinned to (index >= 0) and ((index != session's inspected sample) or (session's sample pinned = false))
+    else if index = session's inspected sample:
+        return false
+    inspect Studio sample index in state
+    request a UI redraw in view
+    return click and (index >= 0)
+
+# Bars share a zero baseline. Normalize before subtracting opposite extremes.
+to get [the Studio chart height for] {floating-point number:value} [between] {floating-point number:low} [and] {floating-point number:high}:
+    if high = low:
+        return 0.5
+    set scale to the maximum of high and (-low)
+    set bottom to low / scale
+    return ((value / scale) - bottom) / ((high / scale) - bottom)
+
 to [paint Studio loop history in] {a pointer to website state:state} [on] {UI frame:frame}:
-    set series to state's studio debug's series
+    set session to the address of (state's studio debug)
+    set series to session's series
     if series = (0 as a pointer to JSON value):
         return nothing
     set view to frame's view
@@ -55,28 +120,44 @@ to [paint Studio loop history in] {a pointer to website state:state} [on] {UI fr
         return nothing
     set box to chart's painted bounds
     set ink to chart's appearance's foreground
+    set background to chart's appearance's background
     set saved to a UI clip restricted to (chart's hit bounds) in view on frame
-    set low to the JSON number at index 0 in series
-    set high to low
-    loop index from 1 to series's length:
+    set low to 0.0
+    set high to 0.0
+    loop index from 0 to series's length:
         set sample to the JSON number at index index in series
         if sample < low:
             set low to sample
         if sample > high:
             set high to sample
-    set previous to a UI point at 0.0 and 0.0
+    set step to box's width / (series's length as a floating-point number)
+    set width to the minimum of 46.0 and (step * 0.68)
+    set bottom to box's y + box's height - 8.0
+    set height to box's height - 16.0
+    set baseline to bottom - (height * (the Studio chart height for 0.0 between low and high))
+    set left to a UI point at (box's x + 3.0) and baseline
+    set right to a UI point at (box's x + box's width - 3.0) and baseline
+    draw a UI stroke from left to right with width 1.0 opacity 105 from ink to ink on frame
+    set previous to left
     loop index from 0 to series's length:
-        set x to box's x + 7.0
-        if series's length > 1:
-            set progress to (index as a floating-point number) / ((series's length - 1) as a floating-point number)
-            set x to x + ((box's width - 14.0) * progress)
-        set y to box's y + (box's height / 2.0)
-        if high > low:
-            set fraction to (high - (the JSON number at index index in series)) / (high - low)
-            set y to box's y + 7.0 + (box's height - 14.0) * (fraction as a floating-point number)
+        set sample to the JSON number at index index in series
+        set x to box's x + (step * ((index as a floating-point number) + 0.5))
+        set y to bottom - (height * (the Studio chart height for sample between low and high))
         set point to a UI point at x and y
+        set active to index = session's inspected sample
+        set fill to UI ink between background and ink at (0.72 if active, else 0.34)
+        set top to the minimum of baseline and y
+        set span to (the maximum of baseline and y) - top
+        if span < 2.0:
+            set top to top - ((2.0 - span) / 2.0)
+            set span to 2.0
+        set bar to UI box at (x - (width / 2.0)) top sized width span
+        draw a rounded UI box bar with radius 2.0 in fill on frame
         if index > 0:
             draw a UI stroke from previous to point with width 2.0 from ink to ink on frame
-        draw a UI disc at point with radius (4.0 if index = (series's length - 1), else 2.5) from ink to ink opacity 255 on frame
+        if active:
+            draw a UI disc at point with radius 6.0 from background to background opacity 255 on frame
+        set radius to 4.0 if (active or (index = (series's length - 1))), else 2.5
+        draw a UI disc at point with radius radius from ink to ink opacity 255 on frame
         set previous to point
     restore UI clip saved in view on frame

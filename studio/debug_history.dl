@@ -222,9 +222,9 @@ to [draw the Studio iteration axis in] {a pointer to UI layout:chart} [over] {UI
     set limit to (box's x + box's width) - 4.0
     set baseline to (plot's y + plot's height) + 18.0
     # Reserve both ends of a dense history, giving the latest reading priority.
-    set first to the Studio iteration label for (the JSON value at index 0 in history)
-    set first width to the width of first using typeface
-    set first left to the maximum of (box's x + 4.0) and (plot's x - (first width / 2.0))
+    set {first label} to the Studio iteration label for (the JSON value at index 0 in history)
+    set {first width} to the width of (first label) using typeface
+    set {first left} to the maximum of (box's x + 4.0) and (plot's x - (first width / 2.0))
     set reserved to (first left + first width) + 8.0
     set index to history's length - 1
     loop while index >= 0:

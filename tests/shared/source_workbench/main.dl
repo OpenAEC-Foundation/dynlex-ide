@@ -54,6 +54,17 @@ free reports
 present UI workbenches in workspace using (the address of view)
 require condition ((the UI value for tab in (the address of instance))'s number = -1) reporting "Cleared source diagnostics retained Problems"
 require condition ((the UI value for body in (the address of instance))'s number = -1) reporting "An idle compact IDE retained its cleared Problems panel"
+set layout's bounds' width to 800.0
+set layout's bounds' height to 400.0
+set files to the UI element labeled "Workbench files tab" in (bench's node)
+present UI workbenches in workspace using (the address of view)
+require condition ((the UI value for files in (the address of instance))'s number = 1) reporting "The Files tab is not selected on opening the inspector"
+require condition ((the UI value for tab in (the address of instance))'s number = 0) reporting "The desktop Problems tab disappeared when diagnostics cleared"
+bind UI workbenches in workspace
+activate (the UI child at 0 in tab) belonging to tab in (the address of instance)
+present UI workbenches in workspace using (the address of view)
+require condition ((the UI value for tab in (the address of instance))'s number = 1) reporting "Activating Problems did not select its tab"
+require condition ((the UI value for files in (the address of instance))'s number = 0) reporting "The Files tab stayed selected after opening Problems"
 set {console row} to the UI element labeled "Workbench console row" in (bench's node)
 set {status row} to the UI element labeled "Workbench status row" in (bench's node)
 require condition ((console row != (0 as UI reference)) and (status row != (0 as UI reference))) reporting "Console text has no collapsible shared rows"

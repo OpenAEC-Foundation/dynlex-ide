@@ -1,13 +1,12 @@
 import configuration.dl
-import ../../dynlex-ui/ui/shapes.dl
-import ../../dynlex-ui/ui/clipping.dl
+import ../../dynlex-ui/ui/graph.dl
 import ../../dynlex-ui/ui/layout_lookup.dl
 import ../../dynlex-ui/ui/invalidation.dl
 
 # The series belongs to the selected frame's snapshot, never to the overlay.
 to [hide Studio loop history in] {a pointer to website state:state}:
     set state's studio debug's series to 0 as a pointer to JSON value
-    set state's studio debug's sample loops to 0 as a pointer to JSON value
+    set state's studio debug's graph to 0 as a pointer to JSON value
     set state's studio debug's inspected sample to -1
     set state's studio debug's sample pinned to false
     set the value of "Debug history" in (state's view's instance) to -1
@@ -15,8 +14,6 @@ to [hide Studio loop history in] {a pointer to website state:state}:
 to [show Studio loop history for] {a pointer to JSON value:frame} [in] {a pointer to website state:state}:
     hide Studio loop history in state
     set loops to the JSON member named "loops" in frame
-    if loops's length = 0:
-        return nothing
     set instance to state's view's instance
     set session to the address of (state's studio debug)
     set heading to the string form of ""
@@ -27,109 +24,70 @@ to [show Studio loop history for] {a pointer to JSON value:frame} [in] {a pointe
         if index > 0:
             set heading to heading + "\n"
         set heading to formatted "{heading}Loop at line {line} · iteration {iteration}"
-    set the value of "Debug history" in instance to 0
     set the text of "Debug iteration" in instance to heading
     set variables to the JSON member named "variables" in frame
     set selected to 0 as a pointer to JSON value
     loop index from 0 to variables's length:
         set variable to the JSON value at index index in variables
-        if (the JSON member named "samples" in variable)'s length > 0:
+        if variable has a Studio drawing:
             if (selected = (0 as a pointer to JSON value)) or ((the JSON text named "name" in variable) = session's plotted name):
                 set selected to variable
+    if (loops's length = 0) and (selected = (0 as a pointer to JSON value)):
+        return nothing
+    set the value of "Debug history" in instance to 0
     if selected = (0 as a pointer to JSON value):
         set the value of "Debug plot" in instance to -1
         return nothing
-    set series to the JSON member named "samples" in selected
+    set graph to the JSON member named "graph" in selected
+    set series to the JSON member named "points" in graph
+    set session's graph to graph
     set session's series to series
-    set session's sample loops to the JSON member named "sampleLoops" in selected
     inspect Studio sample -1 in state
-    set name to the JSON text named "name" in selected
-    set label to the compact JSON form of (the JSON value at index 0 in series)
-    if series's length > 1:
-        set last to the compact JSON form of (the JSON value at index (series's length - 1) in series)
-        set label to formatted "{label} → {last}"
-    set the text of "Debug series" in instance to formatted "{name}   {label}"
+    set label to the JSON text named "name" in selected
+    if (the JSON text named "style" in graph) = "columns":
+        set label to formatted "{label}   {series's length} items"
+    else if series's length > 0:
+        set first to the JSON member named "value" in (the JSON value at index 0 in series)
+        set label to formatted "{label}   {the compact JSON form of first}"
+        if series's length > 1:
+            set last to the JSON member named "value" in (the JSON value at index (series's length - 1) in series)
+            set label to formatted "{label} → {the compact JSON form of last}"
+    set the text of "Debug series" in instance to label
     set the value of "Debug plot" in instance to 0
+
+to get {a pointer to JSON value:variable} [has a Studio drawing]:
+    set graph to the JSON member named "graph" in variable
+    return ((the JSON member named "points" in graph)'s length > 0) or ((the JSON member named "shapes" in graph)'s length > 0)
 
 to [inspect Studio sample] {integer:index} [in] {a pointer to website state:state}:
     set session to the address of (state's studio debug)
     set session's inspected sample to index
-    set text to the string form of "Hover or tap a point for details.\nSelect a number below to plot it."
+    set text to the string form of "Hover or tap a point for details.\nSelect a variable below to plot it."
+    set columns to (the JSON text named "style" in (session's graph)) = "columns"
+    if columns:
+        set text to the string form of "Hover or tap a column for details."
+    if session's series's length = 0:
+        set text to the string form of ""
     if index >= 0:
-        set value to the compact JSON form of (the JSON value at index index in (session's series))
+        set point to the JSON value at index index in (session's series)
+        set value to the compact JSON form of (the JSON member named "value" in point)
         set label to "Pinned" if session's sample pinned, else "Sample"
-        set text to formatted "{label} {index + 1} of {session's series's length} · {value}\n"
-        set loops to the JSON value at index index in (session's sample loops)
-        loop depth from 0 to loops's length:
-            set entry to the JSON value at index depth in loops
-            set line to (the JSON number named "line" in entry) as an integer
-            set iteration to (the JSON number named "iteration" in entry) as a 64 bit integer
-            if depth > 0:
-                set text to text + "   /   "
-            if loops's length = 1:
-                set text to formatted "{text}Line {line} · iteration {iteration}"
-            else:
-                set text to formatted "{text}Line {line} · #{iteration}"
+        set text to formatted "{label} {index + 1} of {session's series's length} · {value}"
+        if columns:
+            set caption to the JSON text named "label" in point
+            set text to formatted "{caption} = {value}"
+            if session's sample pinned:
+                set text to formatted "Pinned {text}"
+        set detail to the JSON text named "detail" in point
+        if detail is not empty:
+            set text to formatted "{text}\n{detail}"
     set the text of "Debug plot hint" in (state's view's instance) to text
-
-to get [the Studio iteration label for] {a pointer to JSON value:loops}:
-    set label to the string form of ""
-    loop depth from 0 to loops's length:
-        set entry to the JSON value at index depth in loops
-        set iteration to (the JSON number named "iteration" in entry) as a 64 bit integer
-        if depth > 0:
-            set label to label + "/"
-        set label to formatted "{label}{iteration}"
-    return label
-
-to get [the Studio tick at row] {integer:row} [between] {floating-point number:low} [and] {floating-point number:high}:
-    if row = 0:
-        return high
-    if row = 4:
-        return low
-    set fraction to (row as a floating-point number) / 4.0
-    return ((1.0 - fraction) * high) + (fraction * low)
-
-to get [the Studio axis value for] {floating-point number:value}:
-    set magnitude to the absolute value of value
-    if (magnitude = 0.0) or (0.001 <= magnitude < 1000000.0):
-        return the string form of value
-    set exponent to 0
-    loop while magnitude >= 10.0:
-        set magnitude to magnitude / 10.0
-        increment exponent
-    loop while magnitude < 1.0:
-        multiply magnitude by 10.0
-        decrement exponent
-    if magnitude >= 9.999995:
-        set magnitude to 1.0
-        increment exponent
-    if value < 0.0:
-        set magnitude to -magnitude
-    return formatted "{magnitude}e{exponent}"
-
-to get [the Studio plot bounds in] {UI bounds:box} [with margin] {floating-point number:margin}:
-    set left to the minimum of margin and (box's width * 0.6)
-    set right to the minimum of 16.0 and (box's width / 5.0)
-    return UI box at (box's x + left) (box's y + 12.0) sized ((box's width - left) - right) (box's height - 40.0)
-
-to get [the Studio grid x for] {integer:index} [in] {UI bounds:plot} [with] {integer:count} [points]:
-    if count = 1:
-        return plot's x + (plot's width / 2.0)
-    return plot's x + ((plot's width * (index as a floating-point number)) / ((count - 1) as a floating-point number))
-
-# The full height of the chart selects the nearest sample, including the margins.
-to get [the Studio sample at] {UI point:cursor} [in] {UI bounds:plot} [with] {integer:count} [points]:
-    if cursor's x <= plot's x:
-        return 0
-    if cursor's x >= (plot's x + plot's width):
-        return count - 1
-    set progress to (cursor's x - plot's x) / plot's width
-    return ((progress * ((count - 1) as a floating-point number)) + 0.5) as an integer
 
 to get [read Studio sample inspection in] {a pointer to website state:state}:
     set session to the address of (state's studio debug)
     if session's series = (0 as a pointer to JSON value):
+        return false
+    if session's series's length = 0:
         return false
     set view to state's view
     set click to (view's input kind = 2) and (view's input code = 1)
@@ -140,7 +98,7 @@ to get [read Studio sample inspection in] {a pointer to website state:state}:
     set index to -1
     if (chart's paint generation = view's paint count) and (view's popup = (0 as a pointer to UI layout)):
         if cursor is inside (chart's hit bounds):
-            set index to the Studio sample at cursor in (session's plot bounds) with (session's series's length) points
+            set index to the UI graph sample at cursor in (session's plot bounds) with (session's series's length) points
     if click:
         if (index < 0) and (session's inspected sample < 0):
             return false
@@ -151,137 +109,14 @@ to get [read Studio sample inspection in] {a pointer to website state:state}:
     request a UI redraw in view
     return click and (index >= 0)
 
-# Normalize before subtracting opposite extremes.
-to get [the Studio chart height for] {floating-point number:value} [between] {floating-point number:low} [and] {floating-point number:high}:
-    if high = low:
-        return 0.5
-    if (low >= 0.0) or (high <= 0.0):
-        return (value - low) / (high - low)
-    set scale to the maximum of high and (-low)
-    set bottom to low / scale
-    return ((value / scale) - bottom) / ((high / scale) - bottom)
-
-to [draw a Studio horizontal guide at] {floating-point number:y} [in] {UI bounds:plot} [using] {UI paint:ink} [opacity] {integer:opacity} [on] {UI frame:frame}:
-    set left to a UI point at (plot's x) and y
-    set right to a UI point at (plot's x + plot's width) and y
-    draw a UI stroke from left to right with width 1.0 opacity opacity from ink to ink on frame
-
-to [draw a Studio vertical guide at] {floating-point number:x} [in] {UI bounds:plot} [using] {UI paint:ink} [opacity] {integer:opacity} [on] {UI frame:frame}:
-    set top to a UI point at x and (plot's y)
-    set bottom to a UI point at x and (plot's y + plot's height)
-    draw a UI stroke from top to bottom with width 1.0 opacity opacity from ink to ink on frame
-
-to get [the Studio axis labels between] {floating-point number:low} [and] {floating-point number:high}:
-    set empty to the string form of ""
-    set labels to [empty, empty, empty, empty, empty]
-    if low = high:
-        store (the Studio axis value for low) into labels at 2
-        return labels
-    set previous to the string form of ""
-    set precise to false
-    loop row from 0 to 5:
-        set value to the Studio tick at row row between low and high
-        set label to the Studio axis value for value
-        if label = previous:
-            set precise to true
-        store label into labels at row
-        set previous to label
-    # Keep close values distinct even when the compact formatter rounds them alike.
-    if precise:
-        set previous to the string form of ""
-        loop row from 0 to 5:
-            set value to the Studio tick at row row between low and high
-            set label to the round trip decimal form of value
-            store ((the string form of "") if (label = previous), else label) into labels at row
-            set previous to label
-    return labels
-
-to get [draw the Studio value axis in] {a pointer to UI layout:chart} [between] {floating-point number:low} [and] {floating-point number:high} [on] {UI frame:frame}:
-    set labels to the Studio axis labels between low and high
-    set typeface to chart's typeface
-    set margin to 24.0
-    loop row from 0 to 5:
-        set width to the width of (the item at row in labels) using typeface
-        set margin to the maximum of margin and (width + 16.0)
-    set plot to the Studio plot bounds in (chart's painted bounds) with margin margin
-    set ink to frame's view's theme's muted
-    set offset to (typeface's ascent - typeface's descent) / 2.0
-    loop row from 0 to 5:
-        set label to the item at row in labels
-        if label's length > 0:
-            set y to plot's y + ((plot's height / 4.0) * (row as a floating-point number))
-            draw a Studio horizontal guide at y in plot using ink opacity 62 on frame
-            set x to (plot's x - 9.0) - (the width of label using typeface)
-            draw UI text label at x (y + offset) with typeface in ink on frame
-    return plot
-
-to [draw the Studio iteration axis in] {a pointer to UI layout:chart} [over] {UI bounds:plot} [for] {a pointer to JSON value:history} [on] {UI frame:frame}:
-    set typeface to chart's typeface
-    set box to chart's painted bounds
-    set ink to frame's view's theme's muted
-    set limit to (box's x + box's width) - 4.0
-    set baseline to (plot's y + plot's height) + 18.0
-    # Reserve both ends of a dense history, giving the latest reading priority.
-    set {first label} to the Studio iteration label for (the JSON value at index 0 in history)
-    set {first width} to the width of (first label) using typeface
-    set {first left} to the maximum of (box's x + 4.0) and (plot's x - (first width / 2.0))
-    set reserved to (first left + first width) + 8.0
-    set index to history's length - 1
-    loop while index >= 0:
-        set x to the Studio grid x for index in plot with (history's length) points
-        draw a Studio vertical guide at x in plot using ink opacity 62 on frame
-        set label to the Studio iteration label for (the JSON value at index index in history)
-        set width to the width of label using typeface
-        set left to the maximum of (box's x + 4.0) and (x - (width / 2.0))
-        if index = (history's length - 1):
-            set left to the minimum of left and (limit - width)
-        if ((left + width) <= limit) and ((index = 0) or (index = (history's length - 1)) or (left >= reserved)):
-            draw UI text label at left baseline with typeface in ink on frame
-            set limit to left - 8.0
-        decrement index
-
 to [paint Studio loop history in] {a pointer to website state:state} [on] {UI frame:frame}:
     set session to the address of (state's studio debug)
-    set series to session's series
-    if series = (0 as a pointer to JSON value):
+    if session's graph = (0 as a pointer to JSON value):
         return nothing
     set view to frame's view
     set chart to the UI layout labeled "Debug chart" in (view's layout)
     if chart's paint generation != view's paint count:
         return nothing
-    set ink to chart's appearance's foreground
-    set background to chart's appearance's background
     set saved to a UI clip restricted to (chart's hit bounds) in view on frame
-    set low to the JSON number at index 0 in series
-    set high to low
-    loop index from 1 to series's length:
-        set sample to the JSON number at index index in series
-        if sample < low:
-            set low to sample
-        if sample > high:
-            set high to sample
-    set plot to draw the Studio value axis in chart between low and high on frame
-    set session's plot bounds to plot
-    draw the Studio iteration axis in chart over plot for (session's sample loops) on frame
-    set bottom to plot's y + plot's height
-    if (low < 0.0) and (high > 0.0):
-        set baseline to bottom - (plot's height * (the Studio chart height for 0.0 between low and high))
-        draw a Studio horizontal guide at baseline in plot using (view's theme's muted) opacity 160 on frame
-    set previous to a UI point at (plot's x) and bottom
-    loop index from 0 to series's length:
-        set sample to the JSON number at index index in series
-        set x to the Studio grid x for index in plot with (series's length) points
-        set y to bottom - (plot's height * (the Studio chart height for sample between low and high))
-        set point to a UI point at x and y
-        set active to index = session's inspected sample
-        if active:
-            draw a Studio horizontal guide at y in plot using ink opacity 148 on frame
-            draw a Studio vertical guide at x in plot using ink opacity 148 on frame
-        if index > 0:
-            draw a UI stroke from previous to point with width 2.0 from ink to ink on frame
-        if active:
-            draw a UI disc at point with radius 6.0 from background to background opacity 255 on frame
-        set radius to 4.0 if (active or (index = (series's length - 1))), else 2.5
-        draw a UI disc at point with radius radius from ink to ink opacity 255 on frame
-        set previous to point
+    set session's plot bounds to draw UI graph (session's graph) within (chart's painted bounds) using (chart's typeface) accent (chart's appearance's foreground) background (chart's appearance's background) inspecting (session's inspected sample) on frame
     restore UI clip saved in view on frame

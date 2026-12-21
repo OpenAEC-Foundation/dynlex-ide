@@ -45,8 +45,14 @@ import lib/debug.dl
 for each debug value item:
     if (item's name = "count") and (item's kind = "integer"):
         set item's description to the string form of "an item count"
-    set item's plot to item's samples's length > 0
+    plot the history of (the address of item)
 ```
+
+Views can draw a line graph, a column graph, or custom shapes through the
+same `lib/graph.dl` API used in applications. A variable with a drawing
+can be selected outside a loop too. Selecting an array displays its graph
+and expands or collapses its children. The default history graph uses
+the iteration labels and inspection text supplied by the DynLex view.
 
 Output has independent line numbers and a draggable scrollbar. New lines follow
 the end of the log until you scroll up. Scroll to the bottom to resume following.

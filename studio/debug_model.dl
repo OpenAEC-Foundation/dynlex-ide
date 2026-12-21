@@ -173,7 +173,7 @@ to [append Studio debug variable] {a pointer to JSON value:variable} [at depth] 
     set the value at text to formatted "{the value at text}{prefix}{marker}{the UI debug description of variable}\n"
     set plot to the string form of ""
     if depth = 0:
-        if (the JSON member named "samples" in variable)'s length > 0:
+        if variable has a Studio drawing:
             set plot to the JSON text named "name" in variable
     add (a JSON object containing [JSON number "reference" is reference, JSON number "start" is 0, JSON text "plot" is plot]) to the JSON array (session's rows)
     if expanded and (session's children has JSON member named key):

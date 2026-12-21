@@ -47,6 +47,8 @@ to get [read Studio debugger] {a pointer:context} [in] {a pointer to UI view:vie
             set reference to (the JSON number named "reference" in item) as an integer
             set start to (the JSON number named "start" in item) as an integer
             if reference > 0:
+                if (start = 0) and ((the JSON text named "plot" in item) != ""):
+                    set session's plotted name to the JSON text named "plot" in item
                 set key to formatted "{reference}"
                 if (start = 0) and (session's expanded has JSON member named key):
                     remove JSON member key from (session's expanded)

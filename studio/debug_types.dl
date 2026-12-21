@@ -11,7 +11,7 @@ class:
         selected frame as an integer
         plotted name as a string
         series as a pointer to JSON value
-        sample loops as a pointer to JSON value
+        graph as a pointer to JSON value
         plot bounds as UI bounds
         inspected sample as an integer
         sample pinned as a boolean

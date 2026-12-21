@@ -26,10 +26,10 @@ within one iteration updates the last point. A running total declared before
 both loops keeps its history across outer iterations. The inner loop's index
 starts a fresh series each time that loop restarts.
 
-Bars extend from zero and the line connects sampled values. Hover over a
-column to see the value and the loop iterations at that pause. Click or tap
-a bar to pin the reading. Select another bar to change it, or click away to
-clear it. Resuming the program also clears the pin.
+The grid spans the sampled range. Hover anywhere on the graph to place
+crosshairs on the nearest point by horizontal position and see its value
+and loop iterations. Click or tap to pin the reading. Select another point
+to change it, or click away to clear it. Resuming also clears the pin.
 
 To customize the display, add `debug-view.dl` to the project root and
 import `lib/debug.dl` there. The standard view is precompiled. The debugger

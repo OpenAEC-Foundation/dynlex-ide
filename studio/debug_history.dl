@@ -54,7 +54,7 @@ to [show Studio loop history for] {a pointer to JSON value:frame} [in] {a pointe
 to [inspect Studio sample] {integer:index} [in] {a pointer to website state:state}:
     set session to the address of (state's studio debug)
     set session's inspected sample to index
-    set text to the string form of "Hover or tap a bar for details.\nSelect a number below to plot it."
+    set text to the string form of "Hover or tap a point for details.\nSelect a number below to plot it."
     if index >= 0:
         set value to the compact JSON form of (the JSON value at index index in (session's series))
         set label to "Pinned" if session's sample pinned, else "Sample"
@@ -72,10 +72,24 @@ to [inspect Studio sample] {integer:index} [in] {a pointer to website state:stat
                 set text to formatted "{text}Line {line} · #{iteration}"
     set the text of "Debug plot hint" in (state's view's instance) to text
 
-# Hit the entire column, including the space above a short or zero bar.
-to get [the Studio sample at] {UI point:cursor} [in] {UI bounds:box} [with] {integer:count} [bars]:
-    set progress to (cursor's x - box's x) / box's width
-    return (progress * (count as a floating-point number)) as an integer
+to get [the Studio plot bounds in] {UI bounds:box}:
+    set inset to the minimum of 8.0 and (box's width / 4.0)
+    return UI box at (box's x + inset) (box's y + 8.0) sized (box's width - (2.0 * inset)) (box's height - 16.0)
+
+to get [the Studio grid x for] {integer:index} [in] {UI bounds:plot} [with] {integer:count} [points]:
+    if count = 1:
+        return plot's x + (plot's width / 2.0)
+    return plot's x + ((plot's width * (index as a floating-point number)) / ((count - 1) as a floating-point number))
+
+# The full height of the chart selects the nearest sample, including the margins.
+to get [the Studio sample at] {UI point:cursor} [in] {UI bounds:box} [with] {integer:count} [points]:
+    set plot to the Studio plot bounds in box
+    if cursor's x <= plot's x:
+        return 0
+    if cursor's x >= (plot's x + plot's width):
+        return count - 1
+    set progress to (cursor's x - plot's x) / plot's width
+    return ((progress * ((count - 1) as a floating-point number)) + 0.5) as an integer
 
 to get [read Studio sample inspection in] {a pointer to website state:state}:
     set session to the address of (state's studio debug)
@@ -90,7 +104,7 @@ to get [read Studio sample inspection in] {a pointer to website state:state}:
     set index to -1
     if (chart's paint generation = view's paint count) and (view's popup = (0 as a pointer to UI layout)):
         if cursor is inside (chart's hit bounds):
-            set index to the Studio sample at cursor in (chart's painted bounds) with (session's series's length) bars
+            set index to the Studio sample at cursor in (chart's painted bounds) with (session's series's length) points
     if click:
         if (index < 0) and (session's inspected sample < 0):
             return false
@@ -101,13 +115,38 @@ to get [read Studio sample inspection in] {a pointer to website state:state}:
     request a UI redraw in view
     return click and (index >= 0)
 
-# Bars share a zero baseline. Normalize before subtracting opposite extremes.
+# Normalize before subtracting opposite extremes.
 to get [the Studio chart height for] {floating-point number:value} [between] {floating-point number:low} [and] {floating-point number:high}:
     if high = low:
         return 0.5
+    if (low >= 0.0) or (high <= 0.0):
+        return (value - low) / (high - low)
     set scale to the maximum of high and (-low)
     set bottom to low / scale
     return ((value / scale) - bottom) / ((high / scale) - bottom)
+
+to [draw a Studio horizontal guide at] {floating-point number:y} [in] {UI bounds:plot} [using] {UI paint:ink} [opacity] {integer:opacity} [on] {UI frame:frame}:
+    set left to a UI point at (plot's x) and y
+    set right to a UI point at (plot's x + plot's width) and y
+    draw a UI stroke from left to right with width 1.0 opacity opacity from ink to ink on frame
+
+to [draw a Studio vertical guide at] {floating-point number:x} [in] {UI bounds:plot} [using] {UI paint:ink} [opacity] {integer:opacity} [on] {UI frame:frame}:
+    set top to a UI point at x and (plot's y)
+    set bottom to a UI point at x and (plot's y + plot's height)
+    draw a UI stroke from top to bottom with width 1.0 opacity opacity from ink to ink on frame
+
+to [draw the Studio grid in] {UI bounds:plot} [with] {integer:count} [points on] {UI frame:frame}:
+    set ink to frame's view's theme's muted
+    loop row from 0 to 5:
+        set y to plot's y + ((plot's height / 4.0) * (row as a floating-point number))
+        draw a Studio horizontal guide at y in plot using ink opacity 72 on frame
+    # Subdivide short histories so each sample still lands on a grid line.
+    set divisions to 6 if count = 1, else (count - 1)
+    loop while divisions < 6:
+        set divisions to divisions * 2
+    loop column from 0 to (divisions + 1):
+        set x to the Studio grid x for column in plot with (divisions + 1) points
+        draw a Studio vertical guide at x in plot using ink opacity 72 on frame
 
 to [paint Studio loop history in] {a pointer to website state:state} [on] {UI frame:frame}:
     set session to the address of (state's studio debug)
@@ -118,41 +157,33 @@ to [paint Studio loop history in] {a pointer to website state:state} [on] {UI fr
     set chart to the UI layout labeled "Debug chart" in (view's layout)
     if chart's paint generation != view's paint count:
         return nothing
-    set box to chart's painted bounds
+    set plot to the Studio plot bounds in (chart's painted bounds)
     set ink to chart's appearance's foreground
     set background to chart's appearance's background
     set saved to a UI clip restricted to (chart's hit bounds) in view on frame
-    set low to 0.0
-    set high to 0.0
-    loop index from 0 to series's length:
+    set low to the JSON number at index 0 in series
+    set high to low
+    loop index from 1 to series's length:
         set sample to the JSON number at index index in series
         if sample < low:
             set low to sample
         if sample > high:
             set high to sample
-    set step to box's width / (series's length as a floating-point number)
-    set width to the minimum of 46.0 and (step * 0.68)
-    set bottom to (box's y + box's height) - 8.0
-    set height to box's height - 16.0
-    set baseline to bottom - (height * (the Studio chart height for 0.0 between low and high))
-    set left to a UI point at (box's x + 3.0) and baseline
-    set right to a UI point at ((box's x + box's width) - 3.0) and baseline
-    draw a UI stroke from left to right with width 1.0 opacity 105 from ink to ink on frame
-    set previous to left
+    draw the Studio grid in plot with (series's length) points on frame
+    set bottom to plot's y + plot's height
+    if (low < 0.0) and (high > 0.0):
+        set baseline to bottom - (plot's height * (the Studio chart height for 0.0 between low and high))
+        draw a Studio horizontal guide at baseline in plot using (view's theme's muted) opacity 160 on frame
+    set previous to a UI point at (plot's x) and bottom
     loop index from 0 to series's length:
         set sample to the JSON number at index index in series
-        set x to box's x + (step * ((index as a floating-point number) + 0.5))
-        set y to bottom - (height * (the Studio chart height for sample between low and high))
+        set x to the Studio grid x for index in plot with (series's length) points
+        set y to bottom - (plot's height * (the Studio chart height for sample between low and high))
         set point to a UI point at x and y
         set active to index = session's inspected sample
-        set fill to UI ink between background and ink at (0.72 if active, else 0.34)
-        set top to the minimum of baseline and y
-        set span to (the maximum of baseline and y) - top
-        if span < 2.0:
-            set top to top - ((2.0 - span) / 2.0)
-            set span to 2.0
-        set bar to UI box at (x - (width / 2.0)) top sized width span
-        draw a rounded UI box bar with radius 2.0 in fill on frame
+        if active:
+            draw a Studio horizontal guide at y in plot using ink opacity 148 on frame
+            draw a Studio vertical guide at x in plot using ink opacity 148 on frame
         if index > 0:
             draw a UI stroke from previous to point with width 2.0 from ink to ink on frame
         if active:

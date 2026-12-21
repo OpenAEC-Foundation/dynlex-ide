@@ -41,7 +41,7 @@ to apply website editor entry {a pointer to JSON value:query} in {a pointer to w
             if description's id = scene:
                 select website editor mode 1 in state
                 set state's shader editor's description to description
-                if (switch Studio project for mode 1 to session key in state) = false:
+                if (switch Studio project for mode 1 to session key titled (the string form of (description's title)) described "" in state) = false:
                     load the website shader source in state
                 return nothing
             increment index

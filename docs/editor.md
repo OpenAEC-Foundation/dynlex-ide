@@ -22,8 +22,9 @@ Click `+` to inspect members, array elements or a pointer’s target.
 Set a breakpoint inside a loop and press F5 repeatedly to see how values
 change. The inspector shows the line and iteration of each enclosing loop.
 Click a numeric variable to plot up to 16 sampled iterations. Stepping
-within one iteration updates the last point. The series starts over when
-the inner loop restarts.
+within one iteration updates the last point. A running total declared before
+both loops keeps its history across outer iterations. The inner loop's index
+starts a fresh series each time that loop restarts.
 
 To customize the display, add `debug-view.dl` to the project root and
 import `lib/debug.dl` there. The standard view is precompiled. The debugger

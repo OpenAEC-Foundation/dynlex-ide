@@ -9,7 +9,7 @@ import tempfile
 
 from export_sdk import ROOT, export
 
-HOST_REVISION = '46205af6cac3063b73b514895e8467abd23acb18'
+HOST_REVISION = '33a68ed19a358d6f7bd63e11b2b90a32ddeb40a1'
 HOST_REPOSITORY = 'https://github.com/OpenAEC-Foundation/dynlex-website.git'
 
 

@@ -175,7 +175,7 @@ appearance IDE console output appearance:
 appearance IDE file tree appearance:
     use IDE output text appearance
     lines do not wrap
-    height is 320
+    height is 216
     padding is 4
 
 appearance IDE debug data appearance:

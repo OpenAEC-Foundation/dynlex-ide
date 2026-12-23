@@ -12,6 +12,8 @@ document DynLex IDE using no UI appearance:
                         command link "Delete file command" titled "Delete file" with icon "delete" to "action:prompt-delete-studio-file" using IDE command appearance
                         command link "Save source" titled "Save source" with icon "save" to "action:save-source" using IDE command appearance
                         command link "Toggle line comment" titled "Toggle comment (Ctrl+/)" with icon "" to "action:toggle-comment" using IDE command appearance
+                        command link "Share project" titled "Share project…" with icon "save" to "action:share-project" using IDE command appearance
+                        command link "Browse snippets" titled "Browse snippets" with icon "folder" to "/snippets/index.html" using IDE command appearance
                         command link "Add library command" titled "Add library" with icon "new-file" to "action:add-library" using IDE command appearance
                     command menu "Run menu" titled "Run" using IDE menu appearance:
                         command link "Run program" titled "Run program" with icon "play" to "action:run-ide" using IDE command appearance
@@ -36,6 +38,7 @@ document DynLex IDE using no UI appearance:
                     command menu "Help menu" titled "Help" using IDE menu appearance:
                         command link "Keyboard shortcuts" titled "Keyboard shortcuts" with icon "keys" to "action:studio-shortcuts" using IDE command appearance
                         command link "Language reference" titled "Language reference" with icon "docs" to "/wiki/index.html" using IDE command appearance
+                        command link "Discord community" titled "Ask on Discord ↗" with icon "link" to "/discord" using IDE command appearance
                     icon link "Toolbar Save" titled "Save source (Ctrl+S)" with icon "save" to "action:save-source" using IDE command appearance
             view group "Studio jump" using no UI appearance:
                 region "Line navigation" using IDE toolbar appearance:
@@ -46,7 +49,7 @@ document DynLex IDE using no UI appearance:
                     paragraph "Line range" containing "" using IDE signal appearance
             view group "Studio appearance notice" using no UI appearance:
                 paragraph "Studio appearance error" containing "An error occurred. Check the log." using IDE signal appearance
-            IDE workbench named "Studio workspace" editing ((Studio editors panel) wearing UI workbench editor area appearance) with panels ((IDE panels named "Studio inspector" with files (Studio files panel) debug (Studio debug panel) problems (Studio problems panel) output (Studio output panel) help (Studio help panel) using UI workbench panels appearance) wearing UI workbench inspector area appearance) using UI workbench layout appearance
+            IDE workbench named "Studio workspace" editing ((Studio editors panel) wearing UI workbench editor area appearance) with panels ((IDE panels named "Studio inspector" with files (Studio files panel) debug (Studio debug panel) problems (Studio problems panel) output (Studio output panel) help (Studio help panel) using UI workbench panels appearance selecting Studio selected tab appearance) wearing UI workbench inspector area appearance) using UI workbench layout appearance
             region "Studio status bar" using IDE status bar appearance:
                 paragraph "IDE status" containing "Ready." using IDE signal appearance
                 paragraph "IDE analysis" containing "Language service waiting." using IDE signal appearance

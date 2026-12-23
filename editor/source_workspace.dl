@@ -59,8 +59,9 @@ to [discover UI source editors within] {UI reference:node} [in] {a pointer to UI
         set owner to storage for one slot initialized with (a new UI source workbench)
         set owner's node to node
         set owner's workspace to workspace
-        set owner's panels to the UI child at 1 in node
-        set owner's selector to the UI child at 0 in (the UI child at 1 in (owner's panels))
+        set panels to the UI child at 1 in node
+        set owner's tabs to the UI child at 0 in (the UI child at 0 in panels)
+        set owner's selector to the UI child at 0 in (the UI child at 1 in panels)
         set UI value of (the UI element labeled "Workbench panel body" in node) in (workspace's instance) to -1
         set UI value of (the UI element labeled "Workbench panel tabs" in node) in (workspace's instance) to -1
         set UI value of (the UI element labeled "Workbench output tab" in node) in (workspace's instance) to -1

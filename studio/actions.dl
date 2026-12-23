@@ -67,7 +67,7 @@ to notice website editor mode {a pointer to UI instance:instance}:
     set state to the website state in instance
     set selected to the value of "IDE modes" in instance
     select website editor mode selected in state
-    if selected = 1:
+    if (selected = 1) and ((Studio mode 1 is shared in state) = false):
         if state's shader editor's preview's resource = (0 as a pointer):
             run website program 2 in state
         else:
@@ -77,6 +77,8 @@ to bind Studio controls in {a pointer to UI instance:instance}:
     initialize Studio chrome in (the website state in instance)
     bind Studio preview layout in (the website state in instance)
     initialize Studio debugging in (the website state in instance)
+    bind (the control labeled "Studio project title" in instance) in instance to (the function named "notice Studio project details $") for event 0
+    bind (the control labeled "Studio project description" in instance) in instance to (the function named "notice Studio project details $") for event 0
     bind (the control labeled "Search libraries" in instance) in instance to (the function named "notice Studio library search $") for event 0
     bind (the control labeled "Available library" in instance) in instance to (the function named "notice Studio library selection $") for event 0
     bind (the control labeled "IDE source" in instance) in instance to (the function named "notice website source edit $") for event 0

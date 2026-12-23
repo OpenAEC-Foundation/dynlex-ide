@@ -99,6 +99,8 @@ to [compile website program] {integer:index} [from source] {string:source} [usin
         JSON child "stages" is stages,
         JSON child "sources" is sources
     ]
+    if index = 2:
+        set JSON member (JSON flag "shared" is (Studio mode (the value of "IDE modes" in instance) is shared in state)) in payload
     if description's pausable and (target = "cpu"):
         set JSON member (JSON flag "debugged" is true) in payload
         set JSON member (JSON flag "resumeAtEntry" is (program's resume at entry)) in payload

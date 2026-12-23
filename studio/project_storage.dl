@@ -22,24 +22,42 @@ to get [the Studio storage reply to] {a pointer to JSON value:payload} [in] {a p
     require condition (parsed succeeded) reporting "The storage service returned invalid JSON"
     return parsed's value
 
-to get [the Studio project snapshot of] {a pointer to UI source project:project}:
+to get [the Studio source snapshot of] {a pointer to UI source project:project}:
     set files to the UI application files of project
     return a JSON object containing [JSON number "schema" is 1.0, JSON text "entry" is (project's entry's filename), JSON child "files" is files, JSON child "dependencies" is (a copy of JSON node (project's dependencies))]
 
-# Upgrade persisted projects at their storage boundary, before normal loading.
-to [migrate Studio project snapshot] {a pointer to JSON value:snapshot}:
+to get [the Studio draft of] {a pointer to UI source project:project} [with] {a pointer to Studio project details:details}:
+    set snapshot to the Studio source snapshot of project
+    set JSON member (JSON number "schema" is 2.0) in snapshot
+    set JSON member (JSON text "title" is (details's title)) in snapshot
+    set JSON member (JSON text "description" is (details's description)) in snapshot
+    return snapshot
+
+# Upgrade external drafts once, including copies of snippets whose metadata
+# previously lived only in the server record.
+to get [upgrade Studio project snapshot] {a pointer to JSON value:snapshot} [titled] {string:title} [described] {string:description}:
     if snapshot's kind != the JSON object kind:
-        return nothing
+        return false
     if snapshot lacks JSON member named "schema":
         set JSON member (JSON number "schema" is 1.0) in snapshot
         set JSON member (JSON child "dependencies" is (an empty UI library configuration)) in snapshot
+    if (JSON field "schema" in snapshot has kind the JSON number kind) and (JSON field "entry" in snapshot has kind the JSON text kind):
+        if (the JSON number named "schema" in snapshot) = 1.0:
+            set name to (the JSON text named "entry" in snapshot) if (title = ""), else title
+            set JSON member (JSON number "schema" is 2.0) in snapshot
+            set JSON member (JSON text "title" is name) in snapshot
+            set JSON member (JSON text "description" is description) in snapshot
+            return true
+    return false
 
 to get [valid Studio project snapshot] {a pointer to JSON value:snapshot}:
     if snapshot's kind != the JSON object kind:
         return false
     if (JSON field "schema" in snapshot has kind the JSON number kind) = false:
         return false
-    if ((the JSON number named "schema" in snapshot) != 1.0) or ((JSON field "dependencies" in snapshot has kind the JSON object kind) = false):
+    if ((the JSON number named "schema" in snapshot) != 2.0) or ((JSON field "dependencies" in snapshot has kind the JSON object kind) = false):
+        return false
+    if ((JSON field "title" in snapshot has kind the JSON text kind) = false) or ((JSON field "description" in snapshot has kind the JSON text kind) = false):
         return false
     set dependencies to the JSON member named "dependencies" in snapshot
     if ((JSON field "manifest" in dependencies has kind the JSON object kind) = false) or ((JSON field "lock" in dependencies has kind the JSON object kind) = false):
@@ -84,8 +102,13 @@ to [load Studio snapshot] {a pointer to JSON value:snapshot} [in] {a pointer to 
     if locked's length > 0:
         queue Studio library restore for project in state
 
-to get [restore Studio project for mode] {integer:mode} [from storage in] {a pointer to website state:state}:
+to get [restore Studio project for mode] {integer:mode} [titled] {string:title} [described] {string:description} [from storage in] {a pointer to website state:state}:
     set editor to the Studio editor for mode mode in state
+    set details to state's studio files' details + mode
+    set details's title to (editor's document's project's entry's filename) if (title = ""), else title
+    set details's description to description
+    set details's edited to false
+    set state's studio files' generation to -1
     set key to the item at mode in (state's studio files' storage keys)
     set result to the Studio storage reply to (a JSON object containing [JSON text "action" is "get", JSON text "key" is key]) in state
     if result = (0 as a pointer to JSON value):
@@ -96,13 +119,13 @@ to get [restore Studio project for mode] {integer:mode} [from storage in] {a poi
         if stored's kind = the JSON text kind:
             parse (stored's text) as JSON and set parsed to it
             if parsed succeeded:
-                migrate Studio project snapshot (parsed's value)
+                set upgraded to upgrade Studio project snapshot (parsed's value) titled title described description
                 set restored to valid Studio project snapshot (parsed's value)
                 if restored:
+                    set details's title to the JSON text named "title" in (parsed's value)
+                    set details's description to the JSON text named "description" in (parsed's value)
                     load Studio snapshot (parsed's value) in editor in state
-                    set migrated to the Studio storage reply to (a JSON object containing [JSON text "action" is "set", JSON text "key" is key, JSON text "value" is (the compact JSON form of (parsed's value))]) in state
-                    if migrated != (0 as a pointer to JSON value):
-                        free migrated
+                    set details's edited to upgraded
                 free parsed's value
         if restored = false:
             report Studio storage failure (the string form of "Invalid stored project") in state
@@ -123,7 +146,7 @@ to [open saved Studio projects in] {a pointer to website state:state}:
         free result
     loop mode from 0 to 2:
         store (the Studio project storage key for mode) into (browser's storage keys) at mode
-        ignore restore Studio project for mode mode from storage in state
+        ignore restore Studio project for mode mode titled "" described "" from storage in state
         set editor to the Studio editor for mode mode in state
         store (editor's document's project's revision) into (browser's saved revisions) at mode
     display Studio files in state
@@ -142,9 +165,11 @@ to [save changed Studio projects in] {a pointer to website state:state}:
     loop mode from 0 to 2:
         set editor to the Studio editor for mode mode in state
         set project to editor's document's project
-        if (the item at mode in (browser's saved revisions)) != project's revision:
+        set details to browser's details + mode
+        if (details's edited) or ((the item at mode in (browser's saved revisions)) != project's revision):
             store (project's revision) into (browser's saved revisions) at mode
-            set snapshot to the Studio project snapshot of project
+            set details's edited to false
+            set snapshot to the Studio draft of project with details
             set payload to a JSON object containing [JSON text "action" is "set", JSON text "key" is (the item at mode in (browser's storage keys)), JSON text "value" is (the compact JSON form of snapshot)]
             free snapshot
             set result to the Studio storage reply to payload in state
@@ -169,6 +194,9 @@ to [close the Studio file browser in] {a pointer to website state:state}:
 
 # Ordinary projects and individual shared examples retain independent drafts.
 to get [switch Studio project for mode] {integer:mode} [to session] {string:signature} [in] {a pointer to website state:state}:
+    return switch Studio project for mode mode to session signature titled "" described "" in state
+
+to get [switch Studio project for mode] {integer:mode} [to session] {string:signature} [titled] {string:title} [described] {string:description} [in] {a pointer to website state:state}:
     set browser to the address of (state's studio files)
     if browser's opened = false:
         return false
@@ -206,7 +234,7 @@ to get [switch Studio project for mode] {integer:mode} [to session] {string:sign
     configure UI source document main named filename at (the project URI for filename under (state's language's client's root)) prefixed by (main's prefix) using (a copy of JSON node (project's profiles)) with files (project's files)
     load UI main source of editor in (state's view) from (the string form of (editor's node's content)) at (state's view's seconds) seconds
     store key into (browser's storage keys) at mode
-    set restored to restore Studio project for mode mode from storage in state
+    set restored to restore Studio project for mode mode titled title described description from storage in state
     store (project's revision) into (browser's saved revisions) at mode
     advance Studio library restores in state
     return restored

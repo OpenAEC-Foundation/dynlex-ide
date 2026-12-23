@@ -35,6 +35,9 @@ appearance IDE menus appearance:
     flow is horizontal
     gap is 2
 
+appearance IDE shared link appearance:
+    maximum width is 124
+
 appearance IDE menu appearance:
     font size is 14
     padding is 7

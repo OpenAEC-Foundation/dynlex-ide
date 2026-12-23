@@ -100,7 +100,17 @@ to [compile website program] {integer:index} [from source] {string:source} [usin
         JSON child "sources" is sources
     ]
     if index = 2:
-        set JSON member (JSON flag "shared" is (Studio mode (the value of "IDE modes" in instance) is shared in state)) in payload
+        set mode to the value of "IDE modes" in instance
+        if Studio mode mode is shared in state:
+            set consent to a JSON object containing [
+                JSON text "key" is (the item at mode in (state's studio files' storage keys)),
+                JSON text "title" is "Run shared code?",
+                JSON text "message" is "Review the source before continuing. This code runs in your browser and may use significant CPU or GPU resources. Your choice applies to this revision in this tab.",
+                JSON text "cancel" is "Cancel",
+                JSON text "accept" is ("Build anyway" if (target = "shader"), else "Run anyway")
+            ]
+            set JSON member (JSON flag "shared" is true) in payload
+            set JSON member (JSON child "confirmation" is consent) in payload
     if description's pausable and (target = "cpu"):
         set JSON member (JSON flag "debugged" is true) in payload
         set JSON member (JSON flag "resumeAtEntry" is (program's resume at entry)) in payload
@@ -129,6 +139,11 @@ to receive website compilation {a pointer to JSON value:response} for {integer:i
     set description to the item at index in (the website program descriptions)
     set instance to state's view's instance
     set program's request to 0
+    if response has JSON member named "cancelled":
+        set program's phase to 0
+        set the text of (description's status) in instance to "Cancelled."
+        notify website program index with result 4 in state
+        return nothing
     set program's compile milliseconds to the JSON number named "milliseconds" in response
     if (the JSON number named "status" in response) != 0.0:
         set program's phase to 0

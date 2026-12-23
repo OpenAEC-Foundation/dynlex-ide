@@ -51,6 +51,7 @@ to [present Studio chrome in] {a pointer to website state:state}:
     set document to (the website source editor in state)'s document
     set active to program's phase != 0
     set shader to the website editor uses shaders in state
+    set the value of "Shared project actions" in instance to (0 if (Studio mode (the value of "IDE modes" in instance) is shared in state), else -1)
     set paused to state's shader editor's preview's paused if shader, else (state's programs + 2)'s paused
     set ready to (program's phase = 3) if shader, else program's executing
     set UI value of (the Studio execution control labeled "Studio shader commands" in state) in instance to (0 if (shader and ready), else -1)

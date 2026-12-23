@@ -38,6 +38,8 @@ document DynLex IDE using no UI appearance:
                         command link "Language reference" titled "Language reference" with icon "docs" to "/wiki/index.html" using IDE command appearance
                         command link "Discord community" titled "Ask on Discord ↗" with icon "link" to "/discord" using IDE command appearance
                     icon link "Toolbar Save" titled "Save source (Ctrl+S)" with icon "save" to "action:save-source" using IDE command appearance
+                    view group "Shared project actions" using no UI appearance:
+                        command link "Shared project details" titled "Shared link" with icon "link" to "action:snippet-details" using IDE command appearance
             view group "Studio appearance notice" using no UI appearance:
                 paragraph "Studio appearance error" containing "An error occurred. Check the log." using IDE signal appearance
             IDE workbench named "Studio workspace" editing ((Studio editors panel) wearing UI workbench editor area appearance) with panels ((IDE panels named "Studio inspector" with files (Studio files panel) debug (Studio debug panel) problems (Studio problems panel) output (Studio output panel) help (Studio help panel) using UI workbench panels appearance selecting Studio selected tab appearance) wearing UI workbench inspector area appearance) using UI workbench layout appearance

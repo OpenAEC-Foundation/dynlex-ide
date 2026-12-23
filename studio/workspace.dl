@@ -38,7 +38,7 @@ document DynLex IDE using no UI appearance:
                         command link "Language reference" titled "Language reference" with icon "docs" to "/wiki/index.html" using IDE command appearance
                         command link "Discord community" titled "Ask on Discord ↗" with icon "link" to "/discord" using IDE command appearance
                     icon link "Toolbar Save" titled "Save source (Ctrl+S)" with icon "save" to "action:save-source" using IDE command appearance
-                    view group "Shared project actions" using no UI appearance:
+                    view group "Shared project actions" using IDE shared link appearance:
                         command link "Shared project details" titled "Shared link" with icon "link" to "action:snippet-details" using IDE command appearance
             view group "Studio appearance notice" using no UI appearance:
                 paragraph "Studio appearance error" containing "An error occurred. Check the log." using IDE signal appearance
